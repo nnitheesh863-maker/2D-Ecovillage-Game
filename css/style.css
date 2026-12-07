@@ -2499,6 +2499,7 @@ body {
 }
 
 .eco-score-pill {
+  box-shadow: 0 2px 6px rgba(52, 140, 70, 0.18);
   vertical-align: middle;
   margin-left: 6px;
   font-size: 0.85rem;
