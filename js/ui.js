@@ -313,7 +313,10 @@
       this._setMeter(this.els.meterBiodiversity, st.biodiversity, 100);
       this._setPillState("biodiversity", st.biodiversity < 45, st.biodiversity < 25);
 
-      this.els.hudEcoScore.textContent = Eco.Simulation.getEcoScore() + "%";
+      var ecoScoreVal = Eco.Simulation.getEcoScore();
+      this.els.hudEcoScore.textContent = ecoScoreVal + "%";
+      var ecoBtn = $("btn-ecosystem");
+      if (ecoBtn) ecoBtn.title = "Ecosystem Overview & Policies (" + ecoScoreVal + "% Health) — Press E";
 
       var season = Eco.SEASONS[st.seasonIndex || 0];
       var ev = st.activeEvent || Eco.EVENTS.gentle_breeze;
