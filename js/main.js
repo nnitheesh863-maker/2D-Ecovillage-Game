@@ -34,15 +34,29 @@
       this.menuBgCanvas = $("menu-bg-canvas");
       this.menuEmblemCanvas = $("menu-emblem-canvas");
 
-      this.canvas.width = Eco.GRID_COLS * Eco.TILE_PX;
-      this.canvas.height = Eco.GRID_ROWS * Eco.TILE_PX;
+      this.canvas.width = Eco.GRID_COLS * Eco.TILE_PX + Eco.WORLD_MARGIN * 2;
+      this.canvas.height = Eco.GRID_ROWS * Eco.TILE_PX + Eco.WORLD_MARGIN * 2;
 
       this._bindEvents();
-      Eco.UI.updateSoundButtons(Eco.Audio.enabled);
+      Eco.UI.updateSoundButtons(Eco.Audio.enabled, Eco.Audio.volume);
       this._showScreen("menu");
 
       this.lastFrameTime = performance.now();
       requestAnimationFrame(this._loop.bind(this));
+    },
+
+    fitCanvasToWrapper: function () {
+      if (!this.wrapper || !this.canvas) return;
+      var style = global.getComputedStyle ? global.getComputedStyle(this.wrapper) : null;
+      var padX = style ? (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0) : 12;
+      var padY = style ? (parseFloat(style.paddingTop) || 0) + (parseFloat(style.paddingBottom) || 0) : 12;
+      var availW = Math.max(120, this.wrapper.clientWidth - padX);
+      var availH = Math.max(120, this.wrapper.clientHeight - padY);
+      var size = Math.floor(Math.min(availW, availH));
+      if (size > 0) {
+        this.canvas.style.width = size + "px";
+        this.canvas.style.height = size + "px";
+      }
     },
 
     _showScreen: function (screenName) {
@@ -58,6 +72,10 @@
       this.pendingDemolish = null;
       this._showScreen("game");
       Eco.UI.refreshAll(this.activeTool, this.selectedTile);
+      var self = this;
+      requestAnimationFrame(function () {
+        self.fitCanvasToWrapper();
+      });
     },
 
     setTool: function (tool) {
@@ -113,13 +131,38 @@
         self.startLevel(lvlId);
       });
 
-      // Sound toggles
+      // Sound toggles, volume sliders & autoplay-safe first-gesture ambience unlock
+      function unlockAudioOnce() {
+        Eco.Audio.unlockAndStart();
+      }
+      document.addEventListener("pointerdown", unlockAudioOnce, { once: true });
+      document.addEventListener("keydown", unlockAudioOnce, { once: true });
+
       function onToggleSound() {
         var enabled = Eco.Audio.toggle();
-        Eco.UI.updateSoundButtons(enabled);
+        Eco.UI.updateSoundButtons(enabled, Eco.Audio.volume);
+      }
+      function onVolumeInput(e) {
+        Eco.Audio.unlockAndStart();
+        var v = parseInt(e.target.value, 10) / 100;
+        Eco.Audio.setVolume(v);
+        Eco.UI.updateSoundButtons(Eco.Audio.enabled, Eco.Audio.volume);
       }
       $("btn-menu-sound").addEventListener("click", onToggleSound);
       $("btn-game-sound").addEventListener("click", onToggleSound);
+      $("menu-volume-slider").addEventListener("input", onVolumeInput);
+      $("game-volume-slider").addEventListener("input", onVolumeInput);
+
+      // Responsive square map fitting (no page scrolling)
+      if (typeof global.ResizeObserver === "function" && this.wrapper) {
+        var ro = new global.ResizeObserver(function () {
+          self.fitCanvasToWrapper();
+        });
+        ro.observe(this.wrapper);
+      }
+      global.addEventListener("resize", function () {
+        self.fitCanvasToWrapper();
+      });
 
       // Gameplay HUD buttons
       $("btn-game-help").addEventListener("click", function () {
@@ -324,8 +367,9 @@
       if (!rect.width || !rect.height) return null;
       var scaleX = this.canvas.width / rect.width;
       var scaleY = this.canvas.height / rect.height;
-      var cx = (e.clientX - rect.left) * scaleX;
-      var cy = (e.clientY - rect.top) * scaleY;
+      var cx = (e.clientX - rect.left) * scaleX - Eco.WORLD_MARGIN;
+      var cy = (e.clientY - rect.top) * scaleY - Eco.WORLD_MARGIN;
+      if (cx < 0 || cy < 0) return null;
       var col = Math.floor(cx / Eco.TILE_PX);
       var row = Math.floor(cy / Eco.TILE_PX);
       if (!Eco.Map.inBounds(col, row)) return null;

@@ -72,7 +72,9 @@
         gameOverStats: $("gameover-stats"),
 
         btnMenuSound: $("btn-menu-sound"),
-        btnGameSound: $("btn-game-sound")
+        btnGameSound: $("btn-game-sound"),
+        menuVolumeSlider: $("menu-volume-slider"),
+        gameVolumeSlider: $("game-volume-slider")
       };
 
       this.renderBuildingMenu();
@@ -117,9 +119,15 @@
       this.showOverlay("confirm");
     },
 
-    updateSoundButtons: function (enabled) {
-      this.els.btnMenuSound.textContent = enabled ? "🔊 Sound: ON" : "🔇 Sound: OFF";
-      this.els.btnGameSound.textContent = enabled ? "🔊" : "🔇";
+    updateSoundButtons: function (enabled, volume01) {
+      var activeSound = enabled && (volume01 === undefined || volume01 > 0);
+      this.els.btnMenuSound.textContent = activeSound ? "🔊 Sound: ON" : "🔇 Sound: OFF";
+      this.els.btnGameSound.textContent = activeSound ? "🔊" : "🔇";
+      if (volume01 !== undefined) {
+        var pct = Math.round(volume01 * 100);
+        if (this.els.menuVolumeSlider) this.els.menuVolumeSlider.value = pct;
+        if (this.els.gameVolumeSlider) this.els.gameVolumeSlider.value = pct;
+      }
     },
 
     renderLevelSelect: function () {

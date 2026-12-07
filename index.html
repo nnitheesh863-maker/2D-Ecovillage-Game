@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Eco Village — Cozy Sustainability Simulation</title>
   <link rel="stylesheet" href="css/style.css" />
 </head>
@@ -37,9 +37,15 @@
         </div>
 
         <div class="menu-footer-row">
-          <button id="btn-menu-sound" class="pixel-btn pixel-btn-sm pixel-btn-cream" type="button">
-            🔊 Sound: ON
-          </button>
+          <div class="sound-control-group">
+            <button id="btn-menu-sound" class="pixel-btn pixel-btn-sm pixel-btn-cream" type="button">
+              🔊 Sound: ON
+            </button>
+            <label class="volume-wrap" title="Master volume">
+              <span class="volume-label">Vol</span>
+              <input id="menu-volume-slider" class="volume-slider" type="range" min="0" max="100" value="60" aria-label="Master Volume" />
+            </label>
+          </div>
           <span class="version-tag">100% Offline • HTML5 Canvas</span>
         </div>
       </div>
@@ -187,9 +193,12 @@
           <button id="btn-game-help" class="pixel-btn pixel-btn-sm pixel-btn-cream" type="button" title="How to Play">
             ?
           </button>
-          <button id="btn-game-sound" class="pixel-btn pixel-btn-sm pixel-btn-cream" type="button" title="Toggle Sound">
-            🔊
-          </button>
+          <div class="hud-audio-group">
+            <button id="btn-game-sound" class="pixel-btn pixel-btn-sm pixel-btn-cream" type="button" title="Toggle Sound & Ambience">
+              🔊
+            </button>
+            <input id="game-volume-slider" class="volume-slider volume-slider-sm" type="range" min="0" max="100" value="60" aria-label="Game Volume" title="Adjust Volume" />
+          </div>
           <button id="btn-pause" class="pixel-btn pixel-btn-sm pixel-btn-secondary" type="button">
             ⏸ Pause
           </button>
@@ -233,7 +242,7 @@
           <section class="pixel-panel side-card objectives-card">
             <div class="card-head">
               <h2>🎯 Objectives</h2>
-              <span id="obj-summary-badge" class="mini-badge">0/3</span>
+              <span id="obj-summary-badge" class="mini-badge">0/4</span>
             </div>
             <ul id="objectives-list" class="objectives-list"></ul>
           </section>
@@ -331,6 +340,24 @@
           <button id="btn-confirm-cancel" class="pixel-btn pixel-btn-cream" type="button">Cancel</button>
           <button id="btn-confirm-yes" class="pixel-btn pixel-btn-danger" type="button">🪓 Demolish</button>
         </div>
+      </div>
+    </section>
+
+    <!-- ==================== ROTATE DEVICE OVERLAY (MOBILE PORTRAIT) ==================== -->
+    <section id="screen-rotate" class="rotate-overlay" aria-label="Rotate Your Device">
+      <div class="rotate-card pixel-panel">
+        <div class="rotate-phone-anim" aria-hidden="true">
+          <div class="phone-outline">
+            <div class="phone-screen">🌿</div>
+          </div>
+          <span class="rotate-arrow">↻</span>
+        </div>
+        <p class="modal-kicker">LANDSCAPE MODE RECOMMENDED</p>
+        <h2 class="modal-title">Rotate Your Device</h2>
+        <p class="modal-desc">
+          Eco Village is crafted for wide landscape play so your entire village,
+          resources, and building tools fit on one screen without scrolling. Please turn your phone horizontally!
+        </p>
       </div>
     </section>
   </div>
