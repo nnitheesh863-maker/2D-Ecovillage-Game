@@ -1656,6 +1656,12 @@ body {
 
 .level-card {
   padding: 16px;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.level-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(53, 71, 48, 0.14);
 }
 
 .level-num-tag,
