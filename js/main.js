@@ -55,11 +55,8 @@
       this.loadingFinished = false;
       this.loadingStartTime = performance.now();
       this._showScreen("loading");
-      var tips = [
-        "Tip: Place Farms next to the River or Wells for +3 bonus Food!",
-        "Tip: Place Cottage Houses next to Trees or Flowers for +2 Happiness!",
-        "Tip: Press E anytime to open Valley Diagnostics & Sustainability Policies!",
-        "Tip: Switch Farm crops between Wheat, Veggies, and Berry Orchards!"
+      var tips = Eco.LOADING_TIPS || [
+        "Tip: Place Farms next to the River or Wells for +3 bonus Food!"
       ];
       var tipEl = $("loading-tip");
       if (tipEl) {
