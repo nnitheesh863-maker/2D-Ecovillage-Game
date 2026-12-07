@@ -1635,6 +1635,8 @@ body {
 .modal-card {
   border-radius: 24px;
   padding: clamp(18px, 2.5vw, 30px);
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
 }
 
 .modal-title {
