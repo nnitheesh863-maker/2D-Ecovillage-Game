@@ -16,6 +16,7 @@
 
     init: function () {
       this.els = {
+        screenLoading: $("screen-loading"),
         screenMenu: $("screen-menu"),
         screenLevels: $("screen-levels"),
         screenGuide: $("screen-guide"),
@@ -102,12 +103,17 @@
     },
 
     showOverlay: function (name) {
-      var overlays = ["screenMenu", "screenLevels", "screenGuide", "screenPause", "screenWin", "screenGameOver", "screenConfirm", "screenEcosystem"];
+      var overlays = ["screenLoading", "screenMenu", "screenLevels", "screenGuide", "screenPause", "screenWin", "screenGameOver", "screenConfirm", "screenEcosystem"];
       for (var i = 0; i < overlays.length; i++) {
-        this.els[overlays[i]].classList.remove("active");
+        if (this.els[overlays[i]]) {
+          this.els[overlays[i]].classList.remove("active");
+        }
       }
 
-      if (name === "menu") {
+      if (name === "loading") {
+        this.els.screenGame.classList.add("hidden");
+        if (this.els.screenLoading) this.els.screenLoading.classList.add("active");
+      } else if (name === "menu") {
         this.updateMenuContinue();
         this.els.screenGame.classList.add("hidden");
         this.els.screenMenu.classList.add("active");
