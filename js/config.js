@@ -141,6 +141,13 @@
 
   Eco.BUILDING_ORDER = ["house", "farm", "well", "solar", "turbine", "recycling", "tree"];
 
+  Eco.LOADING_TIPS = [
+    "Tip: Place Farms next to the River or Wells for +3 bonus Food!",
+    "Tip: Place Cottage Houses next to Trees or Flowers for +2 Happiness!",
+    "Tip: Press E anytime to open Valley Diagnostics & Sustainability Policies!",
+    "Tip: Switch Farm crops between Wheat, Veggies, and Berry Orchards!"
+  ];
+
   Eco.CONSUMPTION = {
     foodPerVillager: 1,
     waterPerVillager: 1,
