@@ -1524,6 +1524,13 @@
         }
       }
 
+      if (type === "solar") {
+        ctx.fillStyle = Math.sin(timeSec * 4 + c) > 0 ? "#7dff8a" : "#3cc454";
+        ctx.beginPath();
+        ctx.arc(x + 33, y + 29, 1.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
       // Glossy diagonal glint on solar panels
       if (type === "solar" && Math.sin(timeSec * 2.4 + c) > 0.7) {
         ctx.strokeStyle = "rgba(255, 255, 255, 0.75)";
