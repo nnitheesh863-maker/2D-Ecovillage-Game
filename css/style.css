@@ -811,6 +811,11 @@ kbd {
   font-size: 0.68rem;
   cursor: pointer;
   line-height: 1;
+  transition: transform 0.12s ease, background-color 0.12s ease;
+}
+
+.clear-tool-btn:hover {
+  transform: scale(1.08);
 }
 
 .canvas-wrapper {
