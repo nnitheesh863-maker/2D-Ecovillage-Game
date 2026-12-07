@@ -232,6 +232,9 @@
       this.unlockAndStart();
       if (!this.ctx || !this.masterGain) return;
       try {
+        if (this.ctx.state === "suspended") {
+          this.ctx.resume();
+        }
         var now = this.ctx.currentTime + (delay || 0);
         var osc = this.ctx.createOscillator();
         var gain = this.ctx.createGain();
