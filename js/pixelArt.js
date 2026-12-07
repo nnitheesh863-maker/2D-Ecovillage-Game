@@ -864,7 +864,7 @@
         }
       }
 
-      this._updateAndDrawVillagers(ctx, dt, timeSec);
+      this._updateAndDrawVillagers(ctx, dt, timeSec, gameState);
       this._updateAndDrawWildlife(ctx, dt, timeSec, gameState);
       this._drawButterflies(ctx, timeSec);
 
@@ -1727,8 +1727,9 @@
       }
     },
 
-    _updateAndDrawVillagers: function (ctx, dt, timeSec) {
+    _updateAndDrawVillagers: function (ctx, dt, timeSec, gameState) {
       var spots = Eco.Map.getWalkableVillagerSpots();
+      var happyMode = gameState && gameState.happiness >= 75;
       for (var i = 0; i < this.villagers.length; i++) {
         var v = this.villagers[i];
         var walking = false;
@@ -1775,6 +1776,16 @@
         ctx.beginPath();
         ctx.arc(vx, vy - 5.2, 3.6, Math.PI, 0);
         ctx.fill();
+
+        // Subtle joyful sparkle above villagers when village is thriving
+        if (happyMode && Math.sin(timeSec * 1.6 + v.phase * 2.1) > 0.92) {
+          ctx.fillStyle = "#ff85a2";
+          ctx.beginPath();
+          ctx.arc(vx - 1.5, vy - 12, 1.6, 0, Math.PI * 2);
+          ctx.arc(vx + 1.5, vy - 12, 1.6, 0, Math.PI * 2);
+          ctx.lineTo(vx, vy - 9.5);
+          ctx.fill();
+        }
       }
     },
 
