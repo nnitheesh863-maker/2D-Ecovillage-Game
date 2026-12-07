@@ -1414,6 +1414,29 @@
       if (type === "tree") {
         var sway = Math.sin(timeSec * 2.1 + c + r) * 1.4;
         ctx.drawImage(this.sprites.tree, x + sway, y, Eco.TILE_PX, Eco.TILE_PX);
+        var sIdx = gameState ? (gameState.seasonIndex || 0) : 0;
+        if (sIdx === 0) {
+          // Spring cherry/apple blossoms
+          ctx.fillStyle = "#ffbfd3";
+          ctx.beginPath();
+          ctx.arc(x + 17 + sway, y + 18, 2.1, 0, Math.PI * 2);
+          ctx.arc(x + 28 + sway, y + 14, 1.9, 0, Math.PI * 2);
+          ctx.arc(x + 24 + sway, y + 24, 1.8, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (sIdx === 2) {
+          // Autumn amber canopy highlights
+          ctx.fillStyle = "rgba(245, 168, 56, 0.55)";
+          ctx.beginPath();
+          ctx.arc(x + 21 + sway, y + 17, 7, 0, Math.PI * 2);
+          ctx.arc(x + 29 + sway, y + 21, 5.5, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (sIdx === 3) {
+          // Winter frost tips
+          ctx.fillStyle = "rgba(242, 250, 255, 0.72)";
+          ctx.beginPath();
+          ctx.ellipse(x + 24 + sway, y + 12, 8, 3.2, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
         ctx.restore();
         return;
       }
