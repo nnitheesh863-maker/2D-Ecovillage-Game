@@ -1064,6 +1064,12 @@
         ctx.moveTo(rippleX - 8 + shift, rippleY);
         ctx.quadraticCurveTo(rippleX + shift, rippleY - 3, rippleX + 9 + shift, rippleY);
         ctx.stroke();
+        if (Math.sin(timeSec * 3.1 + row) > 0.45) {
+          ctx.fillStyle = "rgba(255, 255, 240, 0.8)";
+          ctx.beginPath();
+          ctx.arc(rippleX - shift * 0.6, rippleY - 8, 1.4, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
       ctx.restore();
     },
