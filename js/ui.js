@@ -528,7 +528,7 @@
             var cid = Eco.CROP_ORDER[ci];
             var cObj = Eco.CROPS[cid];
             cropBtns +=
-              '<button class="crop-btn' + (crop.id === cid ? " active" : "") + '" data-set-crop="' + cid + '" type="button" title="' + cObj.desc + '">' +
+              '<button class="crop-btn' + (crop.id === cid ? " active" : "") + '" data-set-crop="' + cid + '" type="button" title="' + cObj.name + ": " + cObj.desc + '">' +
               cObj.icon + " " + cObj.name.split(" ")[1] +
               "</button>";
           }
