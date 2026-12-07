@@ -1520,6 +1520,46 @@
         ctx.fillRect(0, 0, w, h);
       }
 
+      // Seasonal drifting ambient particles (blossoms, fireflies, autumn leaves, snowflakes)
+      var sIdx = gameState.seasonIndex || 0;
+      if (this.seasonParticles && this.seasonParticles.length) {
+        for (var sp = 0; sp < this.seasonParticles.length; sp++) {
+          var pt = this.seasonParticles[sp];
+          pt.x = (pt.x + pt.vx * dt) % (w + 20);
+          pt.y = (pt.y + pt.vy * dt) % (h + 20);
+          var sx = pt.x + Math.sin(timeSec * 1.8 + pt.phase) * 8;
+          var sy = pt.y;
+          ctx.save();
+          if (sIdx === 0) {
+            ctx.fillStyle = sp % 2 ? "rgba(255, 205, 224, 0.72)" : "rgba(255, 248, 220, 0.72)";
+            ctx.translate(sx, sy);
+            ctx.rotate(timeSec * 1.4 + pt.phase);
+            ctx.beginPath();
+            ctx.ellipse(0, 0, pt.size * 1.2, pt.size * 0.65, 0, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (sIdx === 1) {
+            var glow = 0.25 + Math.abs(Math.sin(timeSec * 2.4 + pt.phase)) * 0.55;
+            ctx.fillStyle = "rgba(255, 245, 160, " + glow.toFixed(2) + ")";
+            ctx.beginPath();
+            ctx.arc(sx, sy, pt.size * 0.85, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (sIdx === 2) {
+            ctx.fillStyle = sp % 2 ? "rgba(235, 146, 62, 0.78)" : "rgba(214, 92, 62, 0.72)";
+            ctx.translate(sx, sy);
+            ctx.rotate(timeSec * 1.9 + pt.phase);
+            ctx.beginPath();
+            ctx.ellipse(0, 0, pt.size * 1.4, pt.size * 0.75, 0, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.fillStyle = "rgba(255, 255, 255, 0.78)";
+            ctx.beginPath();
+            ctx.arc(sx, sy, pt.size * 0.9, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+      }
+
       var evId = gameState.activeEvent ? gameState.activeEvent.id : "";
       if (evId === "heavy_rain") {
         ctx.fillStyle = "rgba(70, 108, 138, 0.14)";
