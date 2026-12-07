@@ -9,7 +9,7 @@
   Eco.GRID_COLS = 14;
   Eco.GRID_ROWS = 14;
   Eco.TILE_PX = 48; // Rendered tile size on canvas
-  Eco.WORLD_MARGIN = 40; // Illustrated outer landscape frame around the playable square
+  Eco.WORLD_MARGIN = 30; // Illustrated outer landscape frame around the playable square
 
   Eco.TERRAIN = {
     GRASS: "grass",

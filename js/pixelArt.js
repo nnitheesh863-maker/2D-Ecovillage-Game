@@ -207,7 +207,6 @@
       // Wildflower Patch (plump cartoon blossoms)
       var cf = makeOffscreen(S);
       var gf = cf.getContext("2d");
-      gf.drawImage(this.grassVariants[2], 0, 0);
       var blossoms = [
         [24, 28, "#fff8d6", "#f0a932"],
         [66, 26, "#ffd6e0", "#e35b7c"],
@@ -239,7 +238,6 @@
       // Rock tile (smooth rounded cartoon mossy boulders)
       var cr = makeOffscreen(S);
       var gr = cr.getContext("2d");
-      gr.drawImage(this.grassVariants[1], 0, 0);
       // Ground shadow
       gr.fillStyle = "rgba(38, 68, 35, 0.28)";
       gr.beginPath();
@@ -268,7 +266,6 @@
       // Ancient Woods (layered scalloped cartoon tree cluster)
       var cfor = makeOffscreen(S);
       var gfor = cfor.getContext("2d");
-      gfor.drawImage(this.grassVariants[3], 0, 0);
       this._drawCartoonTree(gfor, 32, 46, 0.85, "#23542b", "#377a40", "#5aa65b");
       this._drawCartoonTree(gfor, 62, 56, 0.82, "#1d4623", "#2d6834", "#4b914d");
       this._drawCartoonTree(gfor, 46, 66, 0.78, "#295f32", "#3e8647", "#67b364");
@@ -651,38 +648,54 @@
       var gridW = cols * Eco.TILE_PX;
       var gridH = rows * Eco.TILE_PX;
 
-      // 1. Attractive outer countryside landscape & square border frame
       this._drawOuterLandscapeFrame(ctx, canvas.width, canvas.height, m, gridW, gridH, timeSec);
+      this._updateAndDrawClouds(ctx, dt, canvas.width);
 
-      // 2. Inner 14x14 playable valley
+      // The grid remains the buildable world, while its ground reads as one meadow.
       ctx.save();
       ctx.beginPath();
-      roundRectPath(ctx, m, m, gridW, gridH, 8);
+      roundRectPath(ctx, m, m, gridW, gridH, 12);
       ctx.clip();
       ctx.translate(m, m);
 
-      for (var r = 0; r < rows; r++) {
-        for (var c = 0; c < cols; c++) {
-          var tile = Eco.Map.tiles[r][c];
-          var x = c * Eco.TILE_PX;
-          var y = r * Eco.TILE_PX;
+      this._drawMeadowLayers(ctx, gridW, gridH);
+      ctx.restore();
 
-          if (tile.terrain === Eco.TERRAIN.GRASS) {
-            ctx.drawImage(this.grassVariants[tile.variant], x, y, Eco.TILE_PX, Eco.TILE_PX);
-          } else if (tile.terrain === Eco.TERRAIN.RIVER) {
-            this._drawRiverTile(ctx, c, r, x, y, timeSec);
-          } else {
-            ctx.drawImage(this.sprites[tile.terrain] || this.grassVariants[0], x, y, Eco.TILE_PX, Eco.TILE_PX);
+      // A single, gently curving stream replaces the old block-by-block river.
+      this._drawRiver(ctx, timeSec, m, gridW, gridH);
+
+      ctx.save();
+      ctx.beginPath();
+      roundRectPath(ctx, m, m, gridW, gridH, 12);
+      ctx.clip();
+      ctx.translate(m, m);
+      this._drawVillagePaths(ctx);
+
+      for (var terrainRow = 0; terrainRow < rows; terrainRow++) {
+        for (var terrainCol = 0; terrainCol < cols; terrainCol++) {
+          var terrainTile = Eco.Map.tiles[terrainRow][terrainCol];
+          var terrainX = terrainCol * Eco.TILE_PX;
+          var terrainY = terrainRow * Eco.TILE_PX;
+          if (
+            terrainTile.terrain !== Eco.TERRAIN.GRASS &&
+            terrainTile.terrain !== Eco.TERRAIN.RIVER &&
+            terrainTile.terrain !== Eco.TERRAIN.PATH
+          ) {
+            ctx.drawImage(
+              this.sprites[terrainTile.terrain] || this.grassVariants[0],
+              terrainX,
+              terrainY,
+              Eco.TILE_PX,
+              Eco.TILE_PX
+            );
           }
-
           if (activeTool && activeTool !== "inspect") {
-            ctx.strokeStyle = "rgba(38, 74, 38, 0.16)";
+            ctx.strokeStyle = "rgba(38, 74, 38, 0.12)";
             ctx.lineWidth = 1;
-            ctx.strokeRect(x + 0.5, y + 0.5, Eco.TILE_PX - 1, Eco.TILE_PX - 1);
+            ctx.strokeRect(terrainX + 0.5, terrainY + 0.5, Eco.TILE_PX - 1, Eco.TILE_PX - 1);
           }
-
-          if (tile.building) {
-            this._drawBuildingOnTile(ctx, tile.building.type, x, y, c, r, timeSec);
+          if (terrainTile.building) {
+            this._drawBuildingOnTile(ctx, terrainTile.building.type, terrainX, terrainY, terrainCol, terrainRow, timeSec);
           }
         }
       }
@@ -706,9 +719,6 @@
       this._updateAndDrawFloatingTexts(ctx, dt);
       ctx.restore();
 
-      // 3. Soft drifting clouds & atmospheric overlay across full square world
-      this._updateAndDrawClouds(ctx, dt, canvas.width);
-
       if (gameState && gameState.pollution > 35) {
         var alpha = Math.min(0.28, ((gameState.pollution - 35) / 65) * 0.28);
         ctx.fillStyle = "rgba(115, 102, 78, " + alpha.toFixed(3) + ")";
@@ -722,115 +732,239 @@
       }
     },
 
+    _drawMeadowLayers: function (ctx, w, h) {
+      var ground = ctx.createLinearGradient(0, 0, w * 0.86, h);
+      ground.addColorStop(0, "#91c971");
+      ground.addColorStop(0.48, "#7fba64");
+      ground.addColorStop(1, "#70a95b");
+      ctx.fillStyle = ground;
+      ctx.fillRect(0, 0, w, h);
+
+      var sun = ctx.createRadialGradient(w * 0.34, h * 0.28, 12, w * 0.38, h * 0.34, w * 0.86);
+      sun.addColorStop(0, "rgba(235, 250, 178, 0.16)");
+      sun.addColorStop(1, "rgba(235, 250, 178, 0)");
+      ctx.fillStyle = sun;
+      ctx.fillRect(0, 0, w, h);
+
+      var shade = ctx.createRadialGradient(w * 0.82, h * 0.78, 20, w * 0.78, h * 0.7, w * 0.68);
+      shade.addColorStop(0, "rgba(38, 98, 53, 0.10)");
+      shade.addColorStop(1, "rgba(38, 98, 53, 0)");
+      ctx.fillStyle = shade;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.save();
+      ctx.strokeStyle = "rgba(229, 248, 177, 0.11)";
+      ctx.lineWidth = 17;
+      ctx.beginPath();
+      ctx.moveTo(-20, h * 0.28);
+      ctx.bezierCurveTo(w * 0.22, h * 0.18, w * 0.45, h * 0.42, w * 0.7, h * 0.31);
+      ctx.bezierCurveTo(w * 0.86, h * 0.24, w * 0.92, h * 0.33, w + 20, h * 0.27);
+      ctx.moveTo(-20, h * 0.77);
+      ctx.bezierCurveTo(w * 0.25, h * 0.66, w * 0.43, h * 0.86, w * 0.67, h * 0.76);
+      ctx.bezierCurveTo(w * 0.84, h * 0.69, w * 0.93, h * 0.8, w + 20, h * 0.73);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.save();
+      for (var i = 0; i < 118; i++) {
+        var x = (i * 97 + 37) % w;
+        var y = (i * 223 + 53) % h;
+        var lean = Math.sin(i * 1.73) * 2.5;
+        ctx.strokeStyle = i % 4 === 0 ? "rgba(235, 248, 185, 0.32)" : "rgba(47, 105, 54, 0.24)";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.quadraticCurveTo(x + lean, y - 4, x + lean + 2, y - 6);
+        ctx.moveTo(x + 2, y);
+        ctx.quadraticCurveTo(x + lean + 4, y - 3, x + lean + 6, y - 5);
+        ctx.stroke();
+      }
+      ctx.restore();
+    },
+
+    _villagePathPoint: function (col, row) {
+      var tileSize = Eco.TILE_PX;
+      return {
+        x: (col + 0.5) * tileSize + Math.sin(row * 0.8 + col * 0.37) * 4,
+        y: (row + 0.5) * tileSize + Math.sin(col * 0.8 + row * 0.37) * 4
+      };
+    },
+
+    _drawVillagePaths: function (ctx) {
+      var pairs = [];
+      for (var r = 0; r < Eco.Map.rows; r++) {
+        for (var c = 0; c < Eco.Map.cols; c++) {
+          var tile = Eco.Map.tiles[r][c];
+          if (tile.terrain !== Eco.TERRAIN.PATH) continue;
+          var point = this._villagePathPoint(c, r);
+          if (c + 1 < Eco.Map.cols && Eco.Map.tiles[r][c + 1].terrain === Eco.TERRAIN.PATH) {
+            var right = this._villagePathPoint(c + 1, r);
+            pairs.push([point.x, point.y, right.x, right.y]);
+          }
+          if (r + 1 < Eco.Map.rows && Eco.Map.tiles[r + 1][c].terrain === Eco.TERRAIN.PATH) {
+            var below = this._villagePathPoint(c, r + 1);
+            pairs.push([point.x, point.y, below.x, below.y]);
+          }
+        }
+      }
+
+      var layers = [
+        { color: "rgba(115, 82, 47, 0.42)", width: 23 },
+        { color: "#c5a36d", width: 18 },
+        { color: "#ead4a6", width: 12 }
+      ];
+      for (var layer = 0; layer < layers.length; layer++) {
+        ctx.strokeStyle = layers[layer].color;
+        ctx.lineWidth = layers[layer].width;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.beginPath();
+        for (var i = 0; i < pairs.length; i++) {
+          var p = pairs[i];
+          var dx = p[2] - p[0];
+          var dy = p[3] - p[1];
+          var curve = ((i % 3) - 1) * 6;
+          ctx.moveTo(p[0], p[1]);
+          ctx.quadraticCurveTo((p[0] + p[2]) / 2 - (dy / Eco.TILE_PX) * curve, (p[1] + p[3]) / 2 + (dx / Eco.TILE_PX) * curve, p[2], p[3]);
+        }
+        ctx.stroke();
+      }
+    },
+
+    _drawRiver: function (ctx, timeSec, margin, gridW, gridH) {
+      var level = Eco.Simulation.levelCfg;
+      if (!level || !level.riverColumns || !level.riverColumns.length) return;
+
+      var tileSize = Eco.TILE_PX;
+      var points = [{
+        x: margin + (level.riverColumns[0] + 0.5) * tileSize,
+        y: 0
+      }];
+      for (var r = 0; r < level.riverColumns.length; r++) {
+        points.push({
+          x: margin + (level.riverColumns[r] + 0.5) * tileSize,
+          y: margin + (r + 0.5) * tileSize
+        });
+      }
+      points.push({
+        x: margin + (level.riverColumns[level.riverColumns.length - 1] + 0.5) * tileSize,
+        y: margin + gridH + margin
+      });
+
+      var drawStream = function () {
+        ctx.beginPath();
+        ctx.moveTo(points[0].x, points[0].y);
+        for (var i = 1; i < points.length - 1; i++) {
+          var midX = (points[i].x + points[i + 1].x) / 2;
+          var midY = (points[i].y + points[i + 1].y) / 2;
+          ctx.quadraticCurveTo(points[i].x, points[i].y, midX, midY);
+        }
+        ctx.lineTo(points[points.length - 1].x, points[points.length - 1].y);
+      };
+
+      ctx.save();
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      drawStream();
+      ctx.strokeStyle = "rgba(61, 93, 52, 0.22)";
+      ctx.lineWidth = 49;
+      ctx.stroke();
+      drawStream();
+      ctx.strokeStyle = "#d9c99b";
+      ctx.lineWidth = 44;
+      ctx.stroke();
+      drawStream();
+      ctx.strokeStyle = "#b5d39a";
+      ctx.lineWidth = 39;
+      ctx.stroke();
+      drawStream();
+      var water = ctx.createLinearGradient(margin, 0, margin + gridW, 0);
+      water.addColorStop(0, "#4eacd1");
+      water.addColorStop(0.48, "#83d1e5");
+      water.addColorStop(1, "#3c98c5");
+      ctx.strokeStyle = water;
+      ctx.lineWidth = 33;
+      ctx.stroke();
+
+      ctx.strokeStyle = "rgba(225, 251, 255, 0.45)";
+      ctx.lineWidth = 2;
+      for (var row = 1; row < level.riverColumns.length - 1; row += 2) {
+        var shift = Math.sin(timeSec * 1.7 + row * 0.9) * 5;
+        var rippleX = margin + (level.riverColumns[row] + 0.5) * tileSize;
+        var rippleY = margin + (row + 0.5) * tileSize;
+        ctx.beginPath();
+        ctx.moveTo(rippleX - 8 + shift, rippleY);
+        ctx.quadraticCurveTo(rippleX + shift, rippleY - 3, rippleX + 9 + shift, rippleY);
+        ctx.stroke();
+      }
+      ctx.restore();
+    },
+
     _drawOuterLandscapeFrame: function (ctx, w, h, m, gridW, gridH, timeSec) {
-      // Lush surrounding countryside gradient
-      var bg = ctx.createLinearGradient(0, 0, w, h);
-      bg.addColorStop(0, "#7ec06a");
-      bg.addColorStop(0.5, "#6aa85a");
-      bg.addColorStop(1, "#57924b");
+      var bg = ctx.createLinearGradient(0, 0, w * 0.85, h);
+      bg.addColorStop(0, "#a9d77d");
+      bg.addColorStop(0.44, "#83bf68");
+      bg.addColorStop(1, "#679f58");
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, w, h);
 
-      // Subtle meadow swells in the outer frame
-      ctx.fillStyle = "rgba(215, 246, 172, 0.14)";
+      // Layered, rolling meadow shapes continue behind the playable valley.
+      ctx.fillStyle = "rgba(220, 244, 166, 0.28)";
       ctx.beginPath();
-      ctx.ellipse(w * 0.2, 20, 140, 26, 0, 0, Math.PI * 2);
-      ctx.ellipse(w * 0.78, h - 18, 160, 28, 0, 0, Math.PI * 2);
+      ctx.ellipse(w * 0.17, h * 0.16, w * 0.34, h * 0.17, -0.12, 0, Math.PI * 2);
+      ctx.ellipse(w * 0.83, h * 0.82, w * 0.39, h * 0.2, -0.1, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "rgba(47, 115, 61, 0.12)";
+      ctx.beginPath();
+      ctx.ellipse(w * 0.91, h * 0.2, w * 0.25, h * 0.14, 0.15, 0, Math.PI * 2);
+      ctx.ellipse(w * 0.08, h * 0.78, w * 0.28, h * 0.16, -0.15, 0, Math.PI * 2);
       ctx.fill();
 
-      // Seamless river inflow (top margin) and outflow (bottom margin)
-      var lvl = Eco.Simulation.levelCfg;
-      if (lvl && lvl.riverColumns && lvl.riverColumns.length) {
-        var topCol = lvl.riverColumns[0];
-        var botCol = lvl.riverColumns[lvl.riverColumns.length - 1];
-        var rxTop = m + topCol * Eco.TILE_PX;
-        var rxBot = m + botCol * Eco.TILE_PX;
-
-        var rwGrad = ctx.createLinearGradient(rxTop, 0, rxTop + Eco.TILE_PX, 0);
-        rwGrad.addColorStop(0, "#68c2ef");
-        rwGrad.addColorStop(1, "#459cd1");
-
-        // Top inflow
-        ctx.fillStyle = "#dfd0a6";
-        ctx.fillRect(rxTop - 4, 0, Eco.TILE_PX + 8, m + 4);
-        ctx.fillStyle = rwGrad;
-        ctx.fillRect(rxTop, 0, Eco.TILE_PX, m + 4);
-
-        // Bottom outflow
-        ctx.fillStyle = "#dfd0a6";
-        ctx.fillRect(rxBot - 4, m + gridH - 4, Eco.TILE_PX + 8, m + 4);
-        ctx.fillStyle = rwGrad;
-        ctx.fillRect(rxBot, m + gridH - 4, Eco.TILE_PX, m + 4);
-
-        // Ripples in outer river sections
-        var wave = Math.sin(timeSec * 2.2) * 3;
-        ctx.strokeStyle = "rgba(225, 248, 255, 0.7)";
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(rxTop + 10 + wave, 18);
-        ctx.quadraticCurveTo(rxTop + 24 + wave, 14, rxTop + 36 + wave, 18);
-        ctx.moveTo(rxBot + 10 - wave, m + gridH + 18);
-        ctx.quadraticCurveTo(rxBot + 24 - wave, m + gridH + 14, rxBot + 36 - wave, m + gridH + 18);
-        ctx.stroke();
-      }
-
-      // Decorative shrubs & perimeter trees framing the square valley
-      var edgeBushCoords = [
-        [20, 60], [20, 190], [20, 340], [20, 500], [20, 650],
-        [w - 20, 80], [w - 20, 230], [w - 20, 390], [w - 20, 540], [w - 20, 670],
-        [95, 22], [230, 22], [360, 22], [650, 22],
-        [110, h - 18], [260, h - 18], [410, h - 18], [640, h - 18]
+      // Small trees and flowering edges make the map boundary part of the landscape.
+      var edgeTrees = [
+        [m * 0.48, m * 0.78, "#2d6937", "#438b48", "#69b65f"],
+        [w - m * 0.48, h - m * 0.78, "#2d6937", "#438b48", "#69b65f"],
+        [w - m * 0.48, m * 0.76, "#285f34", "#3c8042", "#61a957"],
+        [m * 0.48, h - m * 0.76, "#285f34", "#3c8042", "#61a957"]
       ];
-      for (var bi = 0; bi < edgeBushCoords.length; bi++) {
-        var bx = edgeBushCoords[bi][0];
-        var by = edgeBushCoords[bi][1];
-        ctx.fillStyle = "rgba(28, 56, 28, 0.22)";
-        ctx.beginPath();
-        ctx.ellipse(bx, by + 7, 13, 5, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.beginPath();
-        ctx.arc(bx - 6, by + 1, 7, 0, Math.PI * 2);
-        ctx.arc(bx + 6, by + 1, 7, 0, Math.PI * 2);
-        ctx.arc(bx, by - 4, 8.5, 0, Math.PI * 2);
-        fillStroke(ctx, bi % 2 === 0 ? "#4e984f" : "#61ab5d", "#294d29", 2);
+      for (var ti = 0; ti < edgeTrees.length; ti++) {
+        this._drawCartoonTree(ctx, edgeTrees[ti][0], edgeTrees[ti][1], 0.42, edgeTrees[ti][2], edgeTrees[ti][3], edgeTrees[ti][4]);
       }
 
-      // Storybook square border framing the playable 14x14 valley
-      roundRectPath(ctx, m - 5, m - 5, gridW + 10, gridH + 10, 12);
-      fillStroke(ctx, null, "#432d20", 5);
-      roundRectPath(ctx, m - 2, m - 2, gridW + 4, gridH + 4, 10);
-      fillStroke(ctx, null, "#f5ebd4", 3);
-    },
+      var flowerSpots = [
+        [w * 0.24, m * 0.5], [w * 0.68, m * 0.48], [m * 0.48, h * 0.34],
+        [w - m * 0.48, h * 0.63], [w * 0.29, h - m * 0.5], [w * 0.73, h - m * 0.48]
+      ];
+      for (var fi = 0; fi < flowerSpots.length; fi++) {
+        var fx = flowerSpots[fi][0];
+        var fy = flowerSpots[fi][1];
+        var sway = Math.sin(timeSec * 1.2 + fi) * 1.2;
+        ctx.fillStyle = "rgba(53, 105, 50, 0.22)";
+        ctx.beginPath();
+        ctx.ellipse(fx, fy + 3, 7, 2.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = fi % 2 ? "#fff3c1" : "#f4a8bd";
+        ctx.strokeStyle = "#6b5838";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(fx - 3 + sway, fy, 2.4, 0, Math.PI * 2);
+        ctx.arc(fx + 3 + sway, fy + 1, 2.4, 0, Math.PI * 2);
+        ctx.arc(fx + sway, fy - 3, 2.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#e9ab3e";
+        ctx.beginPath();
+        ctx.arc(fx + sway, fy, 1.3, 0, Math.PI * 2);
+        ctx.fill();
+      }
 
-    _drawRiverTile: function (ctx, c, r, x, y, timeSec) {
-      var waterGrad = ctx.createLinearGradient(x, y, x + Eco.TILE_PX, y + Eco.TILE_PX);
-      waterGrad.addColorStop(0, "#68c2ef");
-      waterGrad.addColorStop(1, "#459cd1");
-      ctx.fillStyle = waterGrad;
-      ctx.fillRect(x, y, Eco.TILE_PX, Eco.TILE_PX);
-
-      // Curved animated cartoon water ripples
-      var shift = Math.sin(timeSec * 2.2 + r * 0.8 + c * 0.4) * 4;
-      ctx.strokeStyle = "rgba(225, 248, 255, 0.72)";
-      ctx.lineWidth = 2.2;
-      ctx.beginPath();
-      ctx.moveTo(x + 10 + shift, y + 15);
-      ctx.quadraticCurveTo(x + 22 + shift, y + 11, x + 34 + shift, y + 15);
-      ctx.moveTo(x + 12 - shift, y + 33);
-      ctx.quadraticCurveTo(x + 24 - shift, y + 29, x + 36 - shift, y + 33);
-      ctx.stroke();
-
-      // Smooth sandy riverbank borders
-      var up = Eco.Map.getTile(c, r - 1);
-      var down = Eco.Map.getTile(c, r + 1);
-      var left = Eco.Map.getTile(c - 1, r);
-      var right = Eco.Map.getTile(c + 1, r);
-
-      ctx.fillStyle = "#dfd0a6";
-      if (!up || up.terrain !== Eco.TERRAIN.RIVER) ctx.fillRect(x, y, Eco.TILE_PX, 5);
-      if (!down || down.terrain !== Eco.TERRAIN.RIVER) ctx.fillRect(x, y + Eco.TILE_PX - 5, Eco.TILE_PX, 5);
-      if (!left || left.terrain !== Eco.TERRAIN.RIVER) ctx.fillRect(x, y, 5, Eco.TILE_PX);
-      if (!right || right.terrain !== Eco.TERRAIN.RIVER) ctx.fillRect(x + Eco.TILE_PX - 5, y, 5, Eco.TILE_PX);
+      // A soft shadow and double line clearly frame, rather than isolate, the village.
+      roundRectPath(ctx, m - 5, m - 5, gridW + 10, gridH + 10, 16);
+      fillStroke(ctx, null, "rgba(47, 87, 43, 0.55)", 7);
+      roundRectPath(ctx, m - 1, m - 1, gridW + 2, gridH + 2, 13);
+      fillStroke(ctx, null, "#e5d6a9", 3);
+      roundRectPath(ctx, m + 3, m + 3, gridW - 6, gridH - 6, 10);
+      fillStroke(ctx, null, "rgba(54, 110, 58, 0.34)", 2);
     },
 
     _drawBuildingOnTile: function (ctx, type, x, y, c, r, timeSec) {

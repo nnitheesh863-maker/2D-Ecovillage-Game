@@ -111,9 +111,9 @@
         windFilter.Q.value = 0.7;
 
         var windGain = this.ctx.createGain();
-        windGain.gain.value = 0.2;
+        windGain.gain.value = 0.23;
 
-        // Slow LFO swelling the wind naturally
+        // Slow filter and volume movement gives the breeze a gentle, changing swell.
         var windLfo = this.ctx.createOscillator();
         windLfo.type = "sine";
         windLfo.frequency.value = 0.085;
@@ -122,12 +122,21 @@
         windLfo.connect(windLfoGain);
         windLfoGain.connect(windFilter.frequency);
 
+        var gustLfo = this.ctx.createOscillator();
+        gustLfo.type = "sine";
+        gustLfo.frequency.value = 0.055;
+        var gustLfoGain = this.ctx.createGain();
+        gustLfoGain.gain.value = 0.035;
+        gustLfo.connect(gustLfoGain);
+        gustLfoGain.connect(windGain.gain);
+
         windSrc.connect(windFilter);
         windFilter.connect(windGain);
         windGain.connect(this.masterGain);
 
         windSrc.start();
         windLfo.start();
+        gustLfo.start();
 
         // 2. Subtle rustling leaves shimmer
         var leafSrc = this.ctx.createBufferSource();
@@ -140,7 +149,7 @@
         leafFilter.Q.value = 2.1;
 
         var leafGain = this.ctx.createGain();
-        leafGain.gain.value = 0.032;
+        leafGain.gain.value = 0.038;
 
         var leafLfo = this.ctx.createOscillator();
         leafLfo.type = "sine";
