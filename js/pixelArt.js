@@ -2054,9 +2054,24 @@
         bctx.fillStyle = skyGrad;
         bctx.fillRect(0, 0, w, h);
 
-        // Warm morning sun with soft atmospheric glow
+        // Warm morning sun with soft atmospheric glow & subtle sunbeams
         var sunX = w * 0.21;
         var sunY = h * 0.19;
+        bctx.save();
+        bctx.translate(sunX, sunY);
+        bctx.rotate(timeSec * 0.04);
+        for (var ray = 0; ray < 8; ray++) {
+          bctx.rotate(Math.PI / 4);
+          bctx.fillStyle = "rgba(255, 245, 185, 0.08)";
+          bctx.beginPath();
+          bctx.moveTo(0, 0);
+          bctx.lineTo(-14, -155);
+          bctx.lineTo(14, -155);
+          bctx.closePath();
+          bctx.fill();
+        }
+        bctx.restore();
+
         var sunGrad = bctx.createRadialGradient(sunX, sunY, 8, sunX, sunY, 120);
         sunGrad.addColorStop(0, "rgba(255, 252, 214, 0.96)");
         sunGrad.addColorStop(0.28, "rgba(255, 232, 148, 0.62)");
@@ -2067,13 +2082,35 @@
         bctx.arc(sunX, sunY, 120, 0, Math.PI * 2);
         bctx.fill();
 
-        // 2. Drifting cartoon clouds across the sky
+        // 2. Drifting cartoon clouds & gentle eco hot-air balloon across the sky
         var cx1 = ((timeSec * 10 + 90) % (w + 240)) - 120;
         var cx2 = ((timeSec * 6.5 + 420) % (w + 260)) - 130;
         var cx3 = ((timeSec * 8 + 730) % (w + 220)) - 110;
         drawCartoonCloud(bctx, cx1, h * 0.14, 135, 50, 0.78);
         drawCartoonCloud(bctx, cx2, h * 0.22, 110, 42, 0.62);
         drawCartoonCloud(bctx, cx3, h * 0.12, 95, 36, 0.56);
+
+        var balX = w * 0.84 + Math.sin(timeSec * 0.32) * 24;
+        var balY = h * 0.16 + Math.cos(timeSec * 0.65) * 7;
+        bctx.save();
+        bctx.strokeStyle = "#5c422c";
+        bctx.lineWidth = 1.2;
+        bctx.beginPath();
+        bctx.moveTo(balX - 5, balY + 9);
+        bctx.lineTo(balX - 3, balY + 17);
+        bctx.moveTo(balX + 5, balY + 9);
+        bctx.lineTo(balX + 3, balY + 17);
+        bctx.stroke();
+        roundRectPath(bctx, balX - 4, balY + 17, 8, 6, 2);
+        fillStroke(bctx, "#a67046", "#3f2b1d", 1.4);
+        bctx.beginPath();
+        bctx.ellipse(balX, balY, 12, 14, 0, 0, Math.PI * 2);
+        fillStroke(bctx, "#66b872", "#3f2b1d", 1.8);
+        bctx.beginPath();
+        bctx.ellipse(balX, balY, 5.5, 13.5, 0, 0, Math.PI * 2);
+        bctx.fillStyle = "#f4cf6a";
+        bctx.fill();
+        bctx.restore();
 
         // 3. Distant atmospheric mountains (2 layered ranges)
         bctx.fillStyle = "#95bed2";
