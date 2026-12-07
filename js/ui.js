@@ -23,6 +23,10 @@
         screenPause: $("screen-pause"),
         screenWin: $("screen-win"),
         screenGameOver: $("screen-gameover"),
+        screenConfirm: $("screen-confirm"),
+
+        confirmTitle: $("confirm-title"),
+        confirmDesc: $("confirm-desc"),
 
         levelCards: $("level-cards-container"),
         buildingMenu: $("building-menu"),
@@ -50,6 +54,7 @@
         deltaPollution: $("delta-pollution"),
         valVillagers: $("val-villagers"),
         valCapacity: $("val-capacity"),
+        housingFullBadge: $("housing-full-badge"),
 
         statusBanner: $("status-banner"),
         statusBannerText: $("status-banner-text"),
@@ -74,7 +79,7 @@
     },
 
     showOverlay: function (name) {
-      var overlays = ["screenMenu", "screenLevels", "screenGuide", "screenPause", "screenWin", "screenGameOver"];
+      var overlays = ["screenMenu", "screenLevels", "screenGuide", "screenPause", "screenWin", "screenGameOver", "screenConfirm"];
       for (var i = 0; i < overlays.length; i++) {
         this.els[overlays[i]].classList.remove("active");
       }
@@ -98,7 +103,18 @@
       } else if (name === "gameover") {
         this.els.screenGame.classList.remove("hidden");
         this.els.screenGameOver.classList.add("active");
+      } else if (name === "confirm") {
+        this.els.screenGame.classList.remove("hidden");
+        this.els.screenConfirm.classList.add("active");
       }
+    },
+
+    showConfirmDemolish: function (buildingName) {
+      this.els.confirmTitle.textContent = "Demolish " + buildingName + "?";
+      this.els.confirmDesc.textContent =
+        "This " + buildingName + " is an original starter building. Demolishing it refunds 50% of its build cost" +
+        (buildingName === "Cottage House" ? " and lowers housing capacity." : ".");
+      this.showOverlay("confirm");
     },
 
     updateSoundButtons: function (enabled) {
@@ -211,6 +227,9 @@
 
       this.els.valVillagers.textContent = st.villagers;
       this.els.valCapacity.textContent = "/" + st.capacity;
+      var housingFull = st.villagers >= st.capacity;
+      this.els.housingFullBadge.classList.toggle("hidden", !housingFull);
+      this._setPillState("villagers", housingFull, false);
 
       // Health / Warning Banner
       var health = Eco.Simulation.getHealthStatus();
@@ -321,6 +340,9 @@
         demBtn.classList.remove("hidden");
 
         var tagsHtml = '<span class="insp-tag">' + b.effectSummary + "</span>";
+        if (tile.building.starter) {
+          tagsHtml += '<span class="insp-tag">Starter Building</span>';
+        }
         for (var i = 0; i < adj.labels.length; i++) {
           tagsHtml += '<span class="insp-tag bonus">★ ' + adj.labels[i] + "</span>";
         }

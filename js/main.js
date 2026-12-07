@@ -21,6 +21,7 @@
     currentScreen: "menu",
     guideReturnScreen: "menu",
     levelsReturnScreen: "menu",
+    pendingDemolish: null,
     lastFrameTime: 0,
 
     init: function () {
@@ -54,6 +55,7 @@
       this.activeTool = "inspect";
       this.hoverTile = null;
       this.selectedTile = null;
+      this.pendingDemolish = null;
       this._showScreen("game");
       Eco.UI.refreshAll(this.activeTool, this.selectedTile);
     },
@@ -148,13 +150,24 @@
 
       $("btn-demolish-selected").addEventListener("click", function () {
         if (!self.selectedTile) return;
-        var res = Eco.Simulation.demolishAt(self.selectedTile.col, self.selectedTile.row);
-        if (res.ok) {
-          Eco.Audio.playDemolish();
-        } else {
-          Eco.Audio.playError();
+        self._requestDemolish(self.selectedTile.col, self.selectedTile.row);
+      });
+
+      $("btn-confirm-yes").addEventListener("click", function () {
+        var target = self.pendingDemolish;
+        self.pendingDemolish = null;
+        if (Eco.Simulation.state) Eco.Simulation.state.status = "playing";
+        self._showScreen("game");
+        if (target) {
+          self._performDemolish(target.col, target.row);
         }
-        Eco.UI.refreshAll(self.activeTool, self.selectedTile);
+      });
+
+      $("btn-confirm-cancel").addEventListener("click", function () {
+        Eco.Audio.playClick();
+        self.pendingDemolish = null;
+        if (Eco.Simulation.state) Eco.Simulation.state.status = "playing";
+        self._showScreen("game");
       });
 
       // Building menu selection
@@ -202,7 +215,7 @@
 
       $("btn-win-levels").addEventListener("click", function () {
         Eco.Audio.playClick();
-        self.levelsReturnScreen = "menu";
+        self.levelsReturnScreen = "win";
         self._showScreen("levels");
       });
 
@@ -219,7 +232,7 @@
 
       $("btn-gameover-levels").addEventListener("click", function () {
         Eco.Audio.playClick();
-        self.levelsReturnScreen = "menu";
+        self.levelsReturnScreen = "gameover";
         self._showScreen("levels");
       });
 
@@ -256,12 +269,26 @@
 
       // Keyboard shortcuts
       global.addEventListener("keydown", function (e) {
-        if (self.currentScreen !== "game") {
-          if (e.key === "Escape" && self.currentScreen === "pause") {
+        if (e.key === "Escape") {
+          if (self.currentScreen === "pause") {
             $("btn-resume").click();
+            return;
           }
-          return;
+          if (self.currentScreen === "guide") {
+            $("btn-guide-close").click();
+            return;
+          }
+          if (self.currentScreen === "levels") {
+            $("btn-levels-back").click();
+            return;
+          }
+          if (self.currentScreen === "confirm") {
+            $("btn-confirm-cancel").click();
+            return;
+          }
         }
+
+        if (self.currentScreen !== "game") return;
         if (!Eco.Simulation.state || Eco.Simulation.state.status !== "playing") return;
 
         if (e.key >= "1" && e.key <= "7") {
@@ -277,6 +304,15 @@
             $("btn-pause").click();
           }
         } else if (e.key === " " || e.key === "Enter") {
+          var activeEl = document.activeElement;
+          var isInteractiveFocused = Boolean(
+            activeEl &&
+            activeEl !== document.body &&
+            activeEl.matches("button, a[href], input, select, textarea, [role='button']")
+          );
+          if (isInteractiveFocused) {
+            return;
+          }
           e.preventDefault();
           self.handleNextDay();
         }
@@ -319,18 +355,44 @@
           Eco.UI.refreshAll(this.activeTool, this.selectedTile);
         }
       } else if (this.activeTool === "demolish") {
-        var dRes = Eco.Simulation.demolishAt(col, row);
-        if (dRes.ok) {
-          Eco.Audio.playDemolish();
-        } else {
-          Eco.Audio.playError();
-          st.lastLog = dRes.reason;
-        }
-        Eco.UI.refreshAll(this.activeTool, this.selectedTile);
+        this._requestDemolish(col, row);
       } else {
         Eco.Audio.playClick();
         Eco.UI.renderInspector(this.selectedTile);
       }
+    },
+
+    _requestDemolish: function (col, row) {
+      var st = Eco.Simulation.state;
+      if (!st || st.status !== "playing") return;
+      var tile = Eco.Map.getTile(col, row);
+      if (!tile || !tile.building) {
+        Eco.Audio.playError();
+        st.lastLog = "No building on this tile.";
+        Eco.UI.refreshAll(this.activeTool, this.selectedTile);
+        return;
+      }
+      if (tile.building.starter) {
+        Eco.Audio.playClick();
+        this.pendingDemolish = { col: col, row: row };
+        st.status = "paused";
+        this.currentScreen = "confirm";
+        Eco.UI.showConfirmDemolish(Eco.BUILDINGS[tile.building.type].name);
+        return;
+      }
+      this._performDemolish(col, row);
+    },
+
+    _performDemolish: function (col, row) {
+      var st = Eco.Simulation.state;
+      var dRes = Eco.Simulation.demolishAt(col, row);
+      if (dRes.ok) {
+        Eco.Audio.playDemolish();
+      } else {
+        Eco.Audio.playError();
+        if (st) st.lastLog = dRes.reason;
+      }
+      Eco.UI.refreshAll(this.activeTool, this.selectedTile);
     },
 
     handleNextDay: function () {

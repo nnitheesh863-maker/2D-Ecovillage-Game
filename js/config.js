@@ -69,22 +69,22 @@
       name: "Eco Farm",
       shortName: "Farm",
       hotkey: "2",
-      cost: { food: 8, water: 10, energy: 0 },
+      cost: { food: 8, water: 8, energy: 0 },
       immediate: { capacity: 0, villagers: 0, happiness: 0 },
-      daily: { food: 10, water: -3, energy: 0, pollution: 0, nature: 0 },
-      effectSummary: "+10 Food, -3 Water/day",
-      desc: "Organic crop rows producing +10 Food daily. Gains +3 bonus Food when built next to the River or a Water Well."
+      daily: { food: 12, water: -2, energy: 0, pollution: 0, nature: 0 },
+      effectSummary: "+12 Food, -2 Water/day",
+      desc: "Organic crop rows producing +12 Food daily. Gains +3 bonus Food when built next to the River or a Water Well."
     },
     well: {
       id: "well",
       name: "Water Well",
       shortName: "Well",
       hotkey: "3",
-      cost: { food: 10, water: 4, energy: 0 },
+      cost: { food: 8, water: 4, energy: 0 },
       immediate: { capacity: 0, villagers: 0, happiness: 1 },
-      daily: { food: 0, water: 10, energy: 0, pollution: 0, nature: 0 },
-      effectSummary: "+10 Water/day",
-      desc: "Hand-crafted stone well supplying +10 clean Water daily with zero energy cost. Gains +3 bonus Water next to the River."
+      daily: { food: 0, water: 12, energy: 0, pollution: 0, nature: 0 },
+      effectSummary: "+12 Water/day",
+      desc: "Hand-crafted stone well supplying +12 clean Water daily with zero energy cost. Gains +3 bonus Water next to the River."
     },
     solar: {
       id: "solar",
@@ -113,10 +113,10 @@
       name: "Recycling Hub",
       shortName: "Recycle",
       hotkey: "6",
-      cost: { food: 12, water: 8, energy: 6 },
+      cost: { food: 10, water: 8, energy: 6 },
       immediate: { capacity: 0, villagers: 0, happiness: 2 },
-      daily: { food: 0, water: -2, energy: -3, pollution: -8, nature: 2 },
-      effectSummary: "-8 Poll, +2 Nature, -3 Energy",
+      daily: { food: 0, water: -1, energy: -2, pollution: -8, nature: 2 },
+      effectSummary: "-8 Poll, +2 Nature, -2 Energy",
       desc: "Community sorting & composting centre that actively cleans -8 Pollution and restores +2 Nature each day."
     },
     tree: {
@@ -222,12 +222,12 @@
       subtitle: "Clean up lingering village smog using solar panels, wind turbines, and recycling.",
       minDayToWin: 5,
       initial: {
-        food: 60,
-        water: 60,
-        energy: 28,
-        nature: 58,
+        food: 65,
+        water: 65,
+        energy: 30,
+        nature: 60,
         happiness: 72,
-        pollution: 34,
+        pollution: 32,
         villagers: 10,
         capacity: 12
       },
@@ -236,7 +236,8 @@
         [2, 4, "house"],
         [2, 6, "house"],
         [4, 2, "farm"],
-        [4, 7, "well"]
+        [4, 7, "well"],
+        [6, 6, "well"]
       ],
       riverColumns: [9, 9, 8, 8, 7, 7, 8, 8, 9, 9],
       pathTiles: [
@@ -295,12 +296,12 @@
       subtitle: "Support a bustling 28-villager community with net-positive resources and pristine nature.",
       minDayToWin: 6,
       initial: {
-        food: 60,
-        water: 58,
-        energy: 32,
-        nature: 60,
-        happiness: 72,
-        pollution: 26,
+        food: 72,
+        water: 72,
+        energy: 36,
+        nature: 62,
+        happiness: 74,
+        pollution: 24,
         villagers: 12,
         capacity: 16
       },
@@ -310,7 +311,9 @@
         [2, 6, "house"],
         [2, 7, "house"],
         [4, 2, "farm"],
+        [5, 2, "farm"],
         [4, 6, "well"],
+        [6, 8, "well"],
         [5, 3, "solar"]
       ],
       riverColumns: [6, 6, 7, 7, 7, 8, 8, 7, 7, 6],

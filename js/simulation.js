@@ -359,6 +359,7 @@
       if (st.pollution >= 65) warns.push("High Pollution");
       if (st.nature <= 35) warns.push("Low Nature");
       if (st.happiness <= 40) warns.push("Low Happiness");
+      if (st.villagers >= st.capacity) warns.push("Housing Full (" + st.villagers + "/" + st.capacity + ") — build a Cottage House");
 
       if (warns.length > 0) {
         return {
