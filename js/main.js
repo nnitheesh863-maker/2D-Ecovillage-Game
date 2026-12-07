@@ -492,6 +492,8 @@
           $("btn-game-help").click();
         } else if (e.key === "e" || e.key === "E") {
           $("btn-ecosystem").click();
+        } else if (e.key === "p" || e.key === "P") {
+          $("btn-pause").click();
         } else if (e.key === "x" || e.key === "X") {
           self.setTool("demolish");
         } else if (e.key === "Escape") {
