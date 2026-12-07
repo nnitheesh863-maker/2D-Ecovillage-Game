@@ -1610,6 +1610,114 @@
     },
 
     /**
+     * Renders the animated miniature Eco Village diorama on the loading screen.
+     */
+    renderLoadingDecor: function (canvas, progress, timeSec) {
+      if (!canvas) return;
+      var ctx = canvas.getContext("2d");
+      ctx.imageSmoothingEnabled = true;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      var w = canvas.width;
+      var h = canvas.height;
+      var pct = Math.max(0, Math.min(1, progress || 0));
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Sky gradient
+      var sky = ctx.createLinearGradient(0, 0, 0, h * 0.75);
+      sky.addColorStop(0, "#76c5ee");
+      sky.addColorStop(0.6, "#c6ecfa");
+      sky.addColorStop(1, "#fdf2c9");
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, w, h);
+
+      // Rising morning sun
+      var sunY = h * (0.48 - pct * 0.22);
+      var sunX = w * 0.22;
+      var sg = ctx.createRadialGradient(sunX, sunY, 4, sunX, sunY, 56);
+      sg.addColorStop(0, "rgba(255, 252, 214, 0.98)");
+      sg.addColorStop(0.4, "rgba(255, 229, 138, 0.52)");
+      sg.addColorStop(1, "rgba(255, 229, 138, 0)");
+      ctx.fillStyle = sg;
+      ctx.beginPath();
+      ctx.arc(sunX, sunY, 56, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Drifting clouds
+      drawCartoonCloud(ctx, ((timeSec * 22 + 60) % (w + 120)) - 60, h * 0.22, 68, 24, 0.82);
+      drawCartoonCloud(ctx, ((timeSec * 15 + 240) % (w + 120)) - 60, h * 0.3, 54, 20, 0.65);
+
+      // Distant hills
+      ctx.fillStyle = "#8ebb9e";
+      ctx.beginPath();
+      ctx.moveTo(0, h * 0.66);
+      ctx.quadraticCurveTo(w * 0.25, h * 0.42, w * 0.52, h * 0.62);
+      ctx.quadraticCurveTo(w * 0.78, h * 0.44, w, h * 0.62);
+      ctx.lineTo(w, h);
+      ctx.lineTo(0, h);
+      ctx.closePath();
+      ctx.fill();
+
+      // Meadow foreground
+      var meadow = ctx.createLinearGradient(0, h * 0.58, 0, h);
+      meadow.addColorStop(0, "#91cc76");
+      meadow.addColorStop(1, "#579651");
+      ctx.fillStyle = meadow;
+      ctx.beginPath();
+      ctx.moveTo(0, h * 0.66);
+      ctx.bezierCurveTo(w * 0.3, h * 0.58, w * 0.65, h * 0.72, w, h * 0.62);
+      ctx.lineTo(w, h);
+      ctx.lineTo(0, h);
+      ctx.closePath();
+      ctx.fill();
+
+      // Sparkling creek
+      ctx.strokeStyle = "#d9c897";
+      ctx.lineWidth = 20;
+      ctx.beginPath();
+      ctx.moveTo(w * 0.74, h * 0.64);
+      ctx.quadraticCurveTo(w * 0.66, h * 0.82, w * 0.78, h);
+      ctx.stroke();
+      ctx.strokeStyle = "#6bc7e3";
+      ctx.lineWidth = 14;
+      ctx.stroke();
+
+      // Village sprites appearing & tree growing with loading progress
+      if (this.sprites.turbineBase) {
+        ctx.drawImage(this.sprites.turbineBase, w * 0.14, h * 0.38, 44, 54);
+        this._drawCartoonBlades(ctx, w * 0.14 + 22, h * 0.38 + 15, timeSec * 2.2, 13);
+      }
+      if (this.sprites.house) {
+        ctx.drawImage(this.sprites.house, w * 0.3, h * 0.48, 52, 52);
+        var puff = (timeSec * 1.1) % 1.5;
+        ctx.fillStyle = "rgba(255, 252, 244, " + ((1 - puff / 1.5) * 0.7).toFixed(2) + ")";
+        ctx.beginPath();
+        ctx.arc(w * 0.3 + 37 + Math.sin(timeSec * 3) * 2, h * 0.48 + 4 - puff * 10, 2.5 + puff * 1.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      if (this.sprites.solar) {
+        ctx.drawImage(this.sprites.solar, w * 0.56, h * 0.54, 38, 38);
+      }
+      // Sprouting sapling tree scaling up smoothly with progress
+      var treeScale = 0.25 + pct * 0.65;
+      this._drawCartoonTree(ctx, w * 0.48, h * 0.78, treeScale, "#285f34", "#438b48", "#6fd16a");
+
+      // Soaring birds
+      for (var b = 0; b < 3; b++) {
+        var bx = ((timeSec * 26 + b * 120) % (w + 40)) - 20;
+        var by = h * (0.2 + b * 0.06) + Math.sin(timeSec * 3 + b) * 3;
+        ctx.strokeStyle = "rgba(48, 78, 70, 0.7)";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(bx - 5, by);
+        ctx.quadraticCurveTo(bx - 2, by - 4, bx, by);
+        ctx.quadraticCurveTo(bx + 2, by - 4, bx + 5, by);
+        ctx.stroke();
+      }
+    },
+
+    /**
      * Renders the illustrated cartoon menu backdrop and emblem.
      */
     renderMenuDecor: function (bgCanvas, emblemCanvas, timeSec) {
