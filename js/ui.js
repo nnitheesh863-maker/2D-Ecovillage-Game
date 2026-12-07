@@ -251,6 +251,25 @@
         grid.appendChild(btn);
         this.buildButtons[id] = btn;
       }
+
+      // 8th symmetrical slot: Inspect Tile tool
+      var inspBtn = document.createElement("button");
+      inspBtn.type = "button";
+      inspBtn.className = "build-btn build-btn-inspect";
+      inspBtn.dataset.tool = "inspect";
+      inspBtn.title = "Inspect any tile, crop, or adjacency bonus (Esc)";
+      inspBtn.innerHTML =
+        '<div class="build-btn-head">' +
+          '<span class="build-inspect-icon" aria-hidden="true">🔍</span>' +
+          "<div>" +
+            '<div class="build-name">Inspect</div>' +
+            '<div class="build-key">Key [Esc]</div>' +
+          "</div>" +
+        "</div>" +
+        '<div class="build-cost">Free Tool</div>' +
+        '<div class="build-effect">View tile info &amp; crops</div>';
+      grid.appendChild(inspBtn);
+      this.inspectButton = inspBtn;
     },
 
     refreshAll: function (activeTool, selectedTile) {
@@ -417,6 +436,9 @@
         if (this.buildButtons.hasOwnProperty(id)) {
           this.buildButtons[id].classList.toggle("selected", activeTool === id);
         }
+      }
+      if (this.inspectButton) {
+        this.inspectButton.classList.toggle("selected", !activeTool || activeTool === "inspect");
       }
       this.els.btnToolDemolish.classList.toggle("btn-active-demolish", activeTool === "demolish");
 

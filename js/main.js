@@ -352,6 +352,13 @@
 
       // Building menu selection
       $("building-menu").addEventListener("click", function (e) {
+        var inspBtn = e.target.closest("[data-tool='inspect']");
+        if (inspBtn) {
+          self.activeTool = "inspect";
+          Eco.UI.updateToolUI(self.activeTool);
+          Eco.Audio.playClick();
+          return;
+        }
         var btn = e.target.closest("[data-building]");
         if (!btn) return;
         var bId = btn.getAttribute("data-building");
