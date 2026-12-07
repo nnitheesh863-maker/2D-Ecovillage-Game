@@ -2403,6 +2403,301 @@ body {
   }
 }
 
+/* ==================== ECOSYSTEM OVERVIEW, EVENTS & FARM CONTROLS ==================== */
+.toolbar-right-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.event-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(65, 138, 184, 0.35);
+  background: linear-gradient(145deg, #f3fbff, #e1f3fc);
+  color: #1f4f6e;
+  font-size: 0.74rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.event-toast {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 16;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 2px solid #432d20;
+  background: rgba(255, 249, 232, 0.96);
+  color: #2f5c3a;
+  font-size: 0.78rem;
+  font-weight: 800;
+  box-shadow: 0 8px 20px rgba(34, 56, 32, 0.22);
+  pointer-events: none;
+  animation: toastSlide 0.25s ease-out;
+}
+
+@keyframes toastSlide {
+  from { opacity: 0; transform: translate(-50%, -8px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+.eco-chip,
+.eco-score-pill {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(50, 102, 60, 0.16);
+  color: #1e4226;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.eco-score-pill {
+  vertical-align: middle;
+  margin-left: 6px;
+  font-size: 0.85rem;
+  padding: 3px 10px;
+  background: #e2f6df;
+  border: 1.5px solid #348c46;
+}
+
+.eco-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.eco-event-banner {
+  margin-bottom: 12px;
+  padding: 9px 13px;
+  border-radius: 13px;
+  border: 1.5px solid rgba(65, 138, 184, 0.35);
+  background: linear-gradient(145deg, #f2faff, #e3f2fa);
+  color: #1f4f6e;
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.eco-overview-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+  gap: 9px;
+  margin-bottom: 14px;
+}
+
+.eco-card {
+  border-radius: 14px;
+  border: 1.5px solid rgba(94, 112, 78, 0.22);
+  background: linear-gradient(145deg, #fffdf7, #f5efe1);
+  padding: 9px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.eco-card.status-good {
+  border-color: rgba(52, 140, 70, 0.45);
+}
+
+.eco-card.status-warn {
+  border-color: rgba(217, 135, 34, 0.65);
+  background: linear-gradient(145deg, #fffcf0, #fff4da);
+}
+
+.eco-card.status-crit {
+  border-color: rgba(209, 77, 68, 0.7);
+  background: linear-gradient(145deg, #fff8f6, #ffe9e6);
+}
+
+.eco-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #2f5c3a;
+}
+
+.eco-card-val {
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: #432d20;
+}
+
+.eco-card-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(140, 125, 100, 0.2);
+  overflow: hidden;
+}
+
+.eco-card-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: #348c46;
+}
+
+.eco-card.status-warn .eco-card-bar-fill {
+  background: #d98722;
+}
+
+.eco-card.status-crit .eco-card-bar-fill {
+  background: #d14d44;
+}
+
+.eco-card-desc {
+  margin: 0;
+  font-size: 0.72rem;
+  line-height: 1.35;
+  color: #634532;
+}
+
+.eco-policies-section {
+  border-top: 2px dashed rgba(140, 125, 100, 0.3);
+  padding-top: 11px;
+}
+
+.eco-policies-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 9px;
+}
+
+.eco-policies-head h3 {
+  margin: 0;
+  font-size: 0.96rem;
+  color: #2f5c3a;
+}
+
+.eco-policies-head span {
+  font-size: 0.74rem;
+  color: #7c6b54;
+}
+
+.eco-policies-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 9px;
+}
+
+.policy-card {
+  border-radius: 14px;
+  border: 2px solid rgba(94, 112, 78, 0.25);
+  background: #fffcf3;
+  padding: 9px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.policy-card.active {
+  border-color: #348c46;
+  background: #eaf8e6;
+}
+
+.policy-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #315a3b;
+}
+
+.policy-card p {
+  margin: 0;
+  font-size: 0.72rem;
+  line-height: 1.34;
+  color: #634532;
+  flex: 1;
+}
+
+.policy-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #7d674d;
+}
+
+/* Interactive Farm Controls in Tile Inspector */
+.insp-farm-controls {
+  margin-top: 7px;
+  padding-top: 6px;
+  border-top: 1px dashed rgba(130, 115, 90, 0.35);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.insp-crop-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+
+.crop-btn {
+  border: 1.5px solid #432d20;
+  background: #fff9ec;
+  color: #432d20;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 0.69rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.crop-btn.active {
+  background: #3d8746;
+  color: #fffef9;
+  border-color: #1e4226;
+}
+
+.compost-btn {
+  align-self: flex-start;
+  border: 1.5px solid #432d20;
+  background: #fff1c9;
+  color: #5c3d15;
+  border-radius: 999px;
+  padding: 3px 9px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.compost-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-height: 620px), (max-width: 980px) and (orientation: landscape) {
+  .event-pill {
+    padding: 2px 6px;
+    font-size: 0.62rem;
+  }
+
+  .eco-chip {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

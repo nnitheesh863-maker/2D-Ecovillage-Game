@@ -14,6 +14,7 @@
   Eco.TERRAIN = {
     GRASS: "grass",
     RIVER: "river",
+    POND: "pond",
     PATH: "path",
     FOREST: "forest",
     FLOWER: "flower",
@@ -28,27 +29,32 @@
     },
     flower: {
       name: "Wildflower Patch",
-      desc: "Cheerful blooms that lift nearby villagers' spirits. Buildable if needed.",
+      desc: "Cheerful blooms boosting Biodiversity and nearby Cottage happiness. Buildable if needed.",
       buildable: true
     },
     river: {
       name: "Crystal River",
-      desc: "Fresh flowing water. Adjacent Farms (+3 Food) and Wells (+3 Water) gain a bonus!",
+      desc: "Fresh flowing water. Adjacent Farms (+3 Food) and Wells (+3 Water) gain an irrigation bonus!",
+      buildable: false
+    },
+    pond: {
+      name: "Tranquil Pond",
+      desc: "Natural freshwater pond nurturing ducks and frogs. Boosts Biodiversity and adjacent Farms (+3 Food) & Wells (+2 Water)!",
       buildable: false
     },
     path: {
       name: "Village Path",
-      desc: "Warm dirt footpath where villagers stroll between homes and fields.",
+      desc: "Warm stone-and-dirt footpath where villagers stroll and bridges cross the river.",
       buildable: false
     },
     forest: {
       name: "Ancient Woods",
-      desc: "Protected natural woodland that shelters wildlife and purifies the air.",
+      desc: "Protected natural woodland that shelters wildlife, boosts Biodiversity, and purifies the air.",
       buildable: false
     },
     rock: {
       name: "Mossy Boulders",
-      desc: "Natural stone formation adding character to the valley.",
+      desc: "Natural stone formation adding character and mossy shelter to the valley.",
       buildable: false
     }
   };
@@ -138,7 +144,199 @@
   Eco.CONSUMPTION = {
     foodPerVillager: 1,
     waterPerVillager: 1,
-    energyPerTwoVillagers: 1 // 1 energy per 2 villagers (rounded up)
+    energyPerTwoVillagers: 1, // 1 energy per 2 villagers (rounded up)
+    wastePerTwoVillagers: 1
+  };
+
+  Eco.CROPS = {
+    wheat: {
+      id: "wheat",
+      name: "Golden Wheat",
+      icon: "🌾",
+      food: 12,
+      waterCost: 2,
+      nature: 0,
+      bio: 0,
+      desc: "Balanced staple crop (+12 Food, -2 Water/day)."
+    },
+    veggies: {
+      id: "veggies",
+      name: "Garden Veggies",
+      icon: "🥕",
+      food: 16,
+      waterCost: 4,
+      nature: 0,
+      bio: 0,
+      desc: "High-yield veggies (+16 Food, -4 Water/day)."
+    },
+    orchard: {
+      id: "orchard",
+      name: "Berry Orchard",
+      icon: "🍓",
+      food: 10,
+      waterCost: 2,
+      nature: 1,
+      bio: 1,
+      desc: "Pollinator-friendly fruit (+10 Food, +1 Nature & +1 Bio/day)."
+    }
+  };
+  Eco.CROP_ORDER = ["wheat", "veggies", "orchard"];
+
+  Eco.POLICIES = {
+    rainwater: {
+      id: "rainwater",
+      name: "Rainwater Harvesting",
+      icon: "🌧",
+      cost: { food: 6, water: 0, energy: 4 },
+      dailyEnergy: -1,
+      waterBonus: 4,
+      rainBonus: 10,
+      waterCapBonus: 35,
+      desc: "Collects +4 Water/day (+14 in Heavy Rain) and expands Water Storage by +35 (-1 Energy/day)."
+    },
+    conservation: {
+      id: "conservation",
+      name: "Water Conservation",
+      icon: "🚰",
+      cost: { food: 4, water: 0, energy: 4 },
+      dailyEnergy: -1,
+      waterSaveRate: 0.25,
+      desc: "Cuts Farm & Village Water consumption by 25% — vital during Droughts (-1 Energy/day)."
+    },
+    composting: {
+      id: "composting",
+      name: "Compost Collective",
+      icon: "♻",
+      cost: { food: 6, water: 4, energy: 2 },
+      dailyEnergy: -1,
+      wasteReduction: 5,
+      compostGain: 2,
+      desc: "Turns organic waste into +2 Compost/day and removes -5 Waste/day (-1 Energy/day)."
+    },
+    batteryBank: {
+      id: "batteryBank",
+      name: "Battery Storage Bank",
+      icon: "🔋",
+      cost: { food: 8, water: 4, energy: 10 },
+      dailyEnergy: 0,
+      batteryCapBonus: 55,
+      desc: "Expands clean Energy Storage by +55 to carry Solar & Wind surpluses through calm days."
+    }
+  };
+  Eco.POLICY_ORDER = ["rainwater", "conservation", "composting", "batteryBank"];
+
+  Eco.SEASONS = [
+    { id: "spring", name: "Spring", icon: "🌸", tint: "rgba(210, 248, 200, 0.05)" },
+    { id: "summer", name: "Summer", icon: "☀", tint: "rgba(255, 236, 155, 0.06)" },
+    { id: "autumn", name: "Autumn", icon: "🍂", tint: "rgba(245, 195, 125, 0.07)" },
+    { id: "winter", name: "Winter", icon: "❄", tint: "rgba(195, 228, 250, 0.08)" }
+  ];
+
+  Eco.EVENTS = {
+    gentle_breeze: {
+      id: "gentle_breeze",
+      name: "Gentle Breeze",
+      icon: "🌤",
+      desc: "Calm, balanced weather across the valley.",
+      solarMult: 1,
+      windMult: 1,
+      waterDelta: 0,
+      foodPerFarm: 0,
+      pollutionDelta: 0,
+      natureDelta: 0,
+      happyDelta: 0
+    },
+    heavy_rain: {
+      id: "heavy_rain",
+      name: "Heavy Rainfall",
+      icon: "🌧",
+      desc: "Refills water (+8/day, more with Rainwater Harvesting) and washes away smog (-3 Poll), but dims Solar (-35%).",
+      solarMult: 0.65,
+      windMult: 1.05,
+      waterDelta: 8,
+      foodPerFarm: 0,
+      pollutionDelta: -3,
+      natureDelta: 1,
+      happyDelta: 0
+    },
+    sunny_bloom: {
+      id: "sunny_bloom",
+      name: "Sunny Period",
+      icon: "☀",
+      desc: "Bright sunshine boosts Solar Panels (+45% Energy) and lifts villager spirits (+2 Happy).",
+      solarMult: 1.45,
+      windMult: 0.95,
+      waterDelta: -1,
+      foodPerFarm: 1,
+      pollutionDelta: 0,
+      natureDelta: 0,
+      happyDelta: 2
+    },
+    strong_winds: {
+      id: "strong_winds",
+      name: "Strong Winds",
+      icon: "💨",
+      desc: "Brisk gusts supercharge Wind Turbines (+50% Energy) and disperse air pollution (-2 Poll).",
+      solarMult: 1,
+      windMult: 1.5,
+      waterDelta: 0,
+      foodPerFarm: 0,
+      pollutionDelta: -2,
+      natureDelta: 0,
+      happyDelta: 0
+    },
+    drought: {
+      id: "drought",
+      name: "Dry Spell",
+      icon: "🏜",
+      desc: "Low rainfall reduces Water (-3/day). Stored water and Water Conservation help protect farms!",
+      solarMult: 1.2,
+      windMult: 0.9,
+      waterDelta: -3,
+      foodPerFarm: 0,
+      pollutionDelta: 1,
+      natureDelta: -1,
+      happyDelta: -1
+    },
+    cloudy_calm: {
+      id: "cloudy_calm",
+      name: "Cloudy & Calm",
+      icon: "☁",
+      desc: "Low sunlight and calm air reduce Solar & Wind (-30%). Stored battery energy keeps lights on!",
+      solarMult: 0.7,
+      windMult: 0.7,
+      waterDelta: 1,
+      foodPerFarm: 0,
+      pollutionDelta: 0,
+      natureDelta: 0,
+      happyDelta: 0
+    },
+    bountiful_harvest: {
+      id: "bountiful_harvest",
+      name: "Bountiful Harvest",
+      icon: "🌾",
+      desc: "Rich valley soil gives +3 bonus Food per Farm and +2 Happiness!",
+      solarMult: 1.1,
+      windMult: 1,
+      waterDelta: 0,
+      foodPerFarm: 3,
+      pollutionDelta: 0,
+      natureDelta: 1,
+      happyDelta: 2
+    },
+    wildlife_return: {
+      id: "wildlife_return",
+      name: "Wildlife Return",
+      icon: "🦌",
+      desc: "Thriving habitats welcome new birds and forest creatures (+3 Nature, +4 Happy)!",
+      solarMult: 1,
+      windMult: 1,
+      waterDelta: 0,
+      foodPerFarm: 0,
+      pollutionDelta: -1,
+      natureDelta: 3,
+      happyDelta: 4
+    }
   };
 
   Eco.LEVELS = [
@@ -166,9 +364,12 @@
         [7, 9, "well"]
       ],
       riverColumns: [9, 9, 10, 10, 10, 11, 11, 10, 10, 9, 9, 9, 10, 10],
+      pondTiles: [
+        [5, 11], [6, 11]
+      ],
       pathTiles: [
         [3, 3], [3, 4], [3, 5], [3, 6], [3, 7], [3, 8],
-        [4, 6], [5, 6], [6, 6], [7, 6], [8, 6]
+        [4, 6], [5, 6], [6, 6], [7, 6], [8, 6], [9, 6], [10, 6], [11, 6], [12, 6]
       ],
       forestTiles: [
         [0, 0], [1, 0], [2, 0], [0, 1], [0, 2],
@@ -177,10 +378,10 @@
         [12, 13], [13, 12], [13, 13]
       ],
       rockTiles: [
-        [7, 1], [12, 5], [4, 11], [11, 10]
+        [7, 1], [12, 4], [3, 11], [11, 11]
       ],
       flowerTiles: [
-        [4, 4], [6, 2], [8, 4], [12, 3], [5, 10], [8, 11], [12, 9], [1, 6]
+        [4, 4], [6, 2], [8, 4], [12, 3], [4, 10], [8, 11], [12, 9], [1, 6]
       ],
       objectives: [
         {
@@ -244,16 +445,19 @@
         [7, 6, "well"]
       ],
       riverColumns: [10, 10, 9, 9, 8, 8, 8, 9, 9, 10, 10, 10, 9, 9],
+      pondTiles: [
+        [11, 5], [12, 5]
+      ],
       pathTiles: [
         [3, 3], [3, 4], [3, 5], [3, 6], [3, 7], [3, 8], [3, 9],
-        [4, 6], [5, 6], [6, 6]
+        [4, 6], [5, 6], [6, 6], [7, 7], [8, 6], [9, 6], [10, 6]
       ],
       forestTiles: [
         [0, 0], [1, 0], [0, 1], [12, 0], [13, 0], [13, 1],
         [0, 12], [0, 13], [1, 13], [12, 13], [13, 12], [13, 13]
       ],
       rockTiles: [
-        [7, 1], [12, 4], [12, 9], [6, 12], [1, 10]
+        [7, 1], [12, 3], [12, 9], [6, 12], [1, 10]
       ],
       flowerTiles: [
         [5, 2], [7, 8], [11, 2], [11, 7], [12, 11], [4, 11]
@@ -276,11 +480,11 @@
         },
         {
           id: "recycle1",
-          label: "Build a Recycling Hub & Pollution ≤ 15",
+          label: "Recycling Hub, Pollution ≤ 15 & Waste ≤ 30",
           check: function (state, counts) {
-            var ok = counts.recycling >= 1 && state.pollution <= 15;
-            var cur = (counts.recycling >= 1 ? 1 : 0) + (state.pollution <= 15 ? 1 : 0);
-            return { current: cur, target: 2, done: ok };
+            var ok = counts.recycling >= 1 && state.pollution <= 15 && state.waste <= 30;
+            var cur = (counts.recycling >= 1 ? 1 : 0) + (state.pollution <= 15 ? 1 : 0) + (state.waste <= 30 ? 1 : 0);
+            return { current: cur, target: 3, done: ok };
           }
         },
         {
@@ -322,9 +526,12 @@
         [5, 4, "solar"]
       ],
       riverColumns: [7, 7, 8, 8, 8, 9, 9, 8, 8, 7, 7, 7, 8, 8],
+      pondTiles: [
+        [11, 7], [11, 8]
+      ],
       pathTiles: [
         [3, 3], [3, 4], [3, 5], [3, 6], [3, 7], [3, 8], [3, 9], [3, 10],
-        [4, 6], [5, 6], [6, 6], [10, 6], [11, 6]
+        [4, 6], [5, 6], [6, 6], [7, 6], [8, 6], [9, 6], [10, 6], [11, 6]
       ],
       forestTiles: [
         [0, 0], [1, 0], [0, 1], [13, 0], [13, 1], [12, 0],
@@ -354,10 +561,14 @@
         },
         {
           id: "paradise",
-          label: "Nature ≥ 85, Happy ≥ 82 & Pollution ≤ 12",
+          label: "Nature ≥ 82, Bio ≥ 70, Happy ≥ 80 & Poll ≤ 15",
           check: function (state) {
-            var cnt = (state.nature >= 85 ? 1 : 0) + (state.happiness >= 82 ? 1 : 0) + (state.pollution <= 12 ? 1 : 0);
-            return { current: cnt, target: 3, done: cnt === 3 };
+            var cnt =
+              (state.nature >= 82 ? 1 : 0) +
+              (state.biodiversity >= 70 ? 1 : 0) +
+              (state.happiness >= 80 ? 1 : 0) +
+              (state.pollution <= 15 ? 1 : 0);
+            return { current: cnt, target: 4, done: cnt === 4 };
           }
         },
         {

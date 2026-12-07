@@ -29,8 +29,9 @@
             row: r,
             terrain: Eco.TERRAIN.GRASS,
             variant: variant,
-            building: null, // { type, starter }
-            builtDay: 0
+            building: null, // { type, starter, cropType?, growthStage?, compostDays? }
+            builtDay: 0,
+            buildAnim: 0
           });
         }
         this.tiles.push(rowArr);
@@ -51,6 +52,8 @@
         }
       }
 
+      // Ponds
+      this._applyList(levelCfg.pondTiles, Eco.TERRAIN.POND);
       // Paths
       this._applyList(levelCfg.pathTiles, Eco.TERRAIN.PATH);
       // Forests
@@ -68,7 +71,13 @@
         var stype = sb[2];
         if (this.inBounds(sc, sr)) {
           this.tiles[sr][sc].terrain = Eco.TERRAIN.GRASS;
-          this.tiles[sr][sc].building = { type: stype, starter: true };
+          this.tiles[sr][sc].building = {
+            type: stype,
+            starter: true,
+            cropType: stype === "farm" ? "wheat" : undefined,
+            growthStage: stype === "farm" ? 2 : 0,
+            compostDays: 0
+          };
           this.tiles[sr][sc].builtDay = 1;
         }
       }
@@ -132,29 +141,32 @@
       };
 
       var nearRiver = false;
+      var nearPond = false;
       var nearWell = false;
       var nearNature = false;
 
       for (var i = 0; i < neighbors.length; i++) {
         var n = neighbors[i];
         if (n.terrain === Eco.TERRAIN.RIVER) nearRiver = true;
+        if (n.terrain === Eco.TERRAIN.POND) nearPond = true;
         if (n.building && n.building.type === "well") nearWell = true;
         if (
           n.terrain === Eco.TERRAIN.FOREST ||
           n.terrain === Eco.TERRAIN.FLOWER ||
-          (n.building && n.building.type === "tree")
+          n.terrain === Eco.TERRAIN.POND ||
+          (n.building && (n.building.type === "tree" || (n.building.type === "farm" && n.building.cropType === "orchard")))
         ) {
           nearNature = true;
         }
       }
 
-      if (buildingType === "farm" && (nearRiver || nearWell)) {
+      if (buildingType === "farm" && (nearRiver || nearPond || nearWell)) {
         bonus.food = 3;
         bonus.labels.push("+3 Food (Irrigation)");
       }
-      if (buildingType === "well" && nearRiver) {
-        bonus.water = 3;
-        bonus.labels.push("+3 Water (Riverbank)");
+      if (buildingType === "well" && (nearRiver || nearPond)) {
+        bonus.water = nearRiver ? 3 : 2;
+        bonus.labels.push("+" + bonus.water + " Water (" + (nearRiver ? "Riverbank" : "Spring Pond") + ")");
       }
       if (buildingType === "house" && nearNature) {
         bonus.happiness = 2;
@@ -183,6 +195,39 @@
         }
       }
       return counts;
+    },
+
+    countTerrain: function () {
+      var counts = { grass: 0, river: 0, pond: 0, path: 0, forest: 0, flower: 0, rock: 0 };
+      for (var r = 0; r < this.rows; r++) {
+        for (var c = 0; c < this.cols; c++) {
+          var t = this.tiles[r][c].terrain;
+          if (counts.hasOwnProperty(t)) counts[t]++;
+        }
+      }
+      return counts;
+    },
+
+    getBridgePositions: function () {
+      var bridges = [];
+      for (var r = 0; r < this.rows; r++) {
+        for (var c = 1; c < this.cols - 1; c++) {
+          var t = this.tiles[r][c];
+          if (t.terrain !== Eco.TERRAIN.RIVER) continue;
+          var w1 = this.getTile(c - 1, r);
+          var w2 = this.getTile(c - 1, r - 1);
+          var w3 = this.getTile(c - 1, r + 1);
+          var e1 = this.getTile(c + 1, r);
+          var e2 = this.getTile(c + 1, r - 1);
+          var e3 = this.getTile(c + 1, r + 1);
+          var hasWest = (w1 && w1.terrain === Eco.TERRAIN.PATH) || (w2 && w2.terrain === Eco.TERRAIN.PATH) || (w3 && w3.terrain === Eco.TERRAIN.PATH);
+          var hasEast = (e1 && e1.terrain === Eco.TERRAIN.PATH) || (e2 && e2.terrain === Eco.TERRAIN.PATH) || (e3 && e3.terrain === Eco.TERRAIN.PATH);
+          if (hasWest && hasEast) {
+            bridges.push({ col: c, row: r });
+          }
+        }
+      }
+      return bridges;
     },
 
     getWalkableVillagerSpots: function () {

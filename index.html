@@ -25,8 +25,11 @@
         </p>
 
         <div class="menu-actions">
+          <button id="btn-continue-game" class="pixel-btn pixel-btn-primary btn-lg hidden" type="button">
+            🌿 Continue Village
+          </button>
           <button id="btn-start-game" class="pixel-btn pixel-btn-primary btn-lg" type="button">
-            ▶ Start Game
+            ▶ Start New Game
           </button>
           <button id="btn-open-levels" class="pixel-btn pixel-btn-secondary btn-lg" type="button">
             🗺 Select Level
@@ -183,6 +186,24 @@
             </div>
           </div>
 
+          <div class="res-pill" data-res="waste" title="Village waste (0-100) and Compost stock">
+            <span class="res-icon" aria-hidden="true">🗑</span>
+            <div class="res-meta">
+              <span class="res-label">Waste</span>
+              <span class="res-val"><strong id="val-waste">0</strong><small id="delta-waste">+0</small></span>
+              <span class="res-meter" role="progressbar" aria-label="Waste" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="meter-waste"></span></span>
+            </div>
+          </div>
+
+          <div class="res-pill" data-res="biodiversity" title="Biodiversity & Wildlife health (0-100)">
+            <span class="res-icon" aria-hidden="true">🦋</span>
+            <div class="res-meta">
+              <span class="res-label">Bio</span>
+              <span class="res-val"><strong id="val-biodiversity">0</strong><small>/100</small></span>
+              <span class="res-meter" role="progressbar" aria-label="Biodiversity" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="meter-biodiversity"></span></span>
+            </div>
+          </div>
+
           <div class="res-pill res-pill-pop" data-res="villagers" title="Current villagers / housing capacity">
             <span class="res-icon" aria-hidden="true">🏡</span>
             <div class="res-meta">
@@ -194,6 +215,9 @@
         </div>
 
         <div class="dash-controls">
+          <button id="btn-ecosystem" class="pixel-btn pixel-btn-sm pixel-btn-secondary" type="button" title="Ecosystem Overview & Sustainability Policies (E)">
+            🌍 Eco <span id="hud-eco-score" class="eco-chip">70%</span>
+          </button>
           <button id="btn-game-help" class="pixel-btn pixel-btn-sm pixel-btn-cream" type="button" title="How to Play">
             ?
           </button>
@@ -203,7 +227,7 @@
             </button>
             <input id="game-volume-slider" class="volume-slider volume-slider-sm" type="range" min="0" max="100" value="60" aria-label="Game Volume" title="Adjust Volume" />
           </div>
-          <button id="btn-pause" class="pixel-btn pixel-btn-sm pixel-btn-secondary" type="button">
+          <button id="btn-pause" class="pixel-btn pixel-btn-sm pixel-btn-cream" type="button">
             ⏸ Pause
           </button>
           <button id="btn-next-day" class="pixel-btn pixel-btn-primary" type="button">
@@ -221,15 +245,21 @@
               <span class="status-dot"></span>
               <span id="status-banner-text">Village is balanced and sustainable.</span>
             </div>
-            <div class="tool-active-pill" id="active-tool-pill">
-              <span>Tool:</span>
-              <strong id="active-tool-name">Inspect Tile</strong>
-              <button id="btn-clear-tool" class="clear-tool-btn hidden" type="button" title="Clear selection (Esc)">✕</button>
+            <div class="toolbar-right-group">
+              <div id="event-pill" class="event-pill" title="Current season and weather event">
+                <span id="event-pill-text">🌸 Spring • 🌤 Gentle Breeze</span>
+              </div>
+              <div class="tool-active-pill" id="active-tool-pill">
+                <span>Tool:</span>
+                <strong id="active-tool-name">Inspect Tile</strong>
+                <button id="btn-clear-tool" class="clear-tool-btn hidden" type="button" title="Clear selection (Esc)">✕</button>
+              </div>
             </div>
           </div>
 
           <div class="canvas-wrapper" id="canvas-wrapper">
             <canvas id="village-canvas"></canvas>
+            <div id="event-toast" class="event-toast hidden" role="status"></div>
             <div id="hover-tooltip" class="hover-tooltip hidden" role="status"></div>
           </div>
 
@@ -343,6 +373,37 @@
         <div class="modal-row-actions">
           <button id="btn-confirm-cancel" class="pixel-btn pixel-btn-cream" type="button">Cancel</button>
           <button id="btn-confirm-yes" class="pixel-btn pixel-btn-danger" type="button">🪓 Demolish</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ECOSYSTEM OVERVIEW MODAL ==================== -->
+    <section id="screen-ecosystem" class="screen-overlay" aria-label="Ecosystem Overview">
+      <div class="modal-card pixel-panel modal-wide">
+        <div class="modal-header">
+          <div>
+            <p class="modal-kicker">VALLEY DIAGNOSTICS &amp; SUSTAINABILITY POLICIES</p>
+            <h2 class="modal-title">Ecosystem Overview <span id="eco-modal-score" class="eco-score-pill">70%</span></h2>
+          </div>
+          <div class="eco-head-actions">
+            <button id="btn-compost-all" class="pixel-btn pixel-btn-sm pixel-btn-primary" type="button" title="Spend 2 Compost per Farm to boost Food (+4/day)">
+              ♻ Fertilize Farms (<span id="eco-compost-count">4</span>)
+            </button>
+            <button id="btn-eco-close" class="pixel-btn pixel-btn-sm pixel-btn-cream" type="button">
+              ✕ Close
+            </button>
+          </div>
+        </div>
+
+        <div id="eco-event-banner" class="eco-event-banner"></div>
+        <div id="eco-overview-grid" class="eco-overview-grid"></div>
+
+        <div class="eco-policies-section">
+          <div class="eco-policies-head">
+            <h3>🌱 Village Sustainability Decisions</h3>
+            <span>Balance infrastructure, water storage, composting &amp; battery backup</span>
+          </div>
+          <div id="eco-policies-grid" class="eco-policies-grid"></div>
         </div>
       </div>
     </section>

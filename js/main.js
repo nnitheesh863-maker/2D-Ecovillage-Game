@@ -92,6 +92,21 @@
       var self = this;
 
       // Main Menu
+      $("btn-continue-game").addEventListener("click", function () {
+        Eco.Audio.playClick();
+        if (Eco.Simulation.loadSavedGame()) {
+          self.activeTool = "inspect";
+          self.hoverTile = null;
+          self.selectedTile = null;
+          self.pendingDemolish = null;
+          self._showScreen("game");
+          Eco.UI.refreshAll(self.activeTool, self.selectedTile);
+          requestAnimationFrame(function () {
+            self.fitCanvasToWrapper();
+          });
+        }
+      });
+
       $("btn-start-game").addEventListener("click", function () {
         Eco.Audio.playClick();
         self.startLevel(1);
@@ -165,6 +180,78 @@
       });
 
       // Gameplay HUD buttons
+      function openEcosystemPanel() {
+        if (!Eco.Simulation.state || Eco.Simulation.state.status !== "playing") return;
+        Eco.Audio.playClick();
+        Eco.Simulation.state.status = "paused";
+        self._showScreen("ecosystem");
+      }
+      $("btn-ecosystem").addEventListener("click", openEcosystemPanel);
+      $("event-pill").addEventListener("click", openEcosystemPanel);
+
+      $("btn-eco-close").addEventListener("click", function () {
+        Eco.Audio.playClick();
+        if (Eco.Simulation.state) Eco.Simulation.state.status = "playing";
+        self._showScreen("game");
+        Eco.UI.refreshAll(self.activeTool, self.selectedTile);
+      });
+
+      $("btn-compost-all").addEventListener("click", function () {
+        var res = Eco.Simulation.compostAllFarms();
+        if (res.ok) {
+          Eco.Audio.playBuild();
+          Eco.UI.showEventToast("Fertilized " + res.count + " Farm(s) with Compost!");
+        } else {
+          Eco.Audio.playError();
+          if (Eco.Simulation.state) Eco.Simulation.state.lastLog = res.reason;
+        }
+        Eco.UI.refreshAll(self.activeTool, self.selectedTile);
+      });
+
+      $("eco-policies-grid").addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-toggle-policy]");
+        if (!btn) return;
+        var pId = btn.getAttribute("data-toggle-policy");
+        var wasPlaying = Eco.Simulation.state && Eco.Simulation.state.status;
+        if (Eco.Simulation.state) Eco.Simulation.state.status = "playing";
+        var res = Eco.Simulation.togglePolicy(pId);
+        if (Eco.Simulation.state && wasPlaying) Eco.Simulation.state.status = wasPlaying;
+        if (res.ok) {
+          Eco.Audio.playBuild();
+        } else {
+          Eco.Audio.playError();
+          if (Eco.Simulation.state && res.reason) Eco.Simulation.state.lastLog = res.reason;
+        }
+        Eco.UI.refreshAll(self.activeTool, self.selectedTile);
+      });
+
+      $("inspector-body").addEventListener("click", function (e) {
+        if (!self.selectedTile) return;
+        var cropBtn = e.target.closest("[data-set-crop]");
+        if (cropBtn) {
+          var cropId = cropBtn.getAttribute("data-set-crop");
+          var cRes = Eco.Simulation.setFarmCrop(self.selectedTile.col, self.selectedTile.row, cropId);
+          if (cRes.ok) {
+            Eco.Audio.playClick();
+          } else {
+            Eco.Audio.playError();
+          }
+          Eco.UI.refreshAll(self.activeTool, self.selectedTile);
+          return;
+        }
+        var compBtn = e.target.closest("[data-compost-farm]");
+        if (compBtn) {
+          var fRes = Eco.Simulation.compostFarm(self.selectedTile.col, self.selectedTile.row);
+          if (fRes.ok) {
+            Eco.Audio.playBuild();
+          } else {
+            Eco.Audio.playError();
+            if (Eco.Simulation.state && fRes.reason) Eco.Simulation.state.lastLog = fRes.reason;
+          }
+          Eco.UI.refreshAll(self.activeTool, self.selectedTile);
+        }
+      });
+
       $("btn-game-help").addEventListener("click", function () {
         Eco.Audio.playClick();
         if (Eco.Simulation.state) Eco.Simulation.state.status = "paused";
@@ -329,6 +416,15 @@
             $("btn-confirm-cancel").click();
             return;
           }
+          if (self.currentScreen === "ecosystem") {
+            $("btn-eco-close").click();
+            return;
+          }
+        }
+
+        if (self.currentScreen === "ecosystem" && (e.key === "e" || e.key === "E")) {
+          $("btn-eco-close").click();
+          return;
         }
 
         if (self.currentScreen !== "game") return;
@@ -338,6 +434,8 @@
           var idx = parseInt(e.key, 10) - 1;
           var bId = Eco.BUILDING_ORDER[idx];
           if (bId) self.setTool(bId);
+        } else if (e.key === "e" || e.key === "E") {
+          $("btn-ecosystem").click();
         } else if (e.key === "x" || e.key === "X") {
           self.setTool("demolish");
         } else if (e.key === "Escape") {
@@ -457,6 +555,11 @@
         this.currentScreen = "gameover";
       } else {
         Eco.Audio.playNextDay();
+        if (result.resolvedNote) {
+          Eco.UI.showEventToast("✨ " + result.resolvedNote);
+        } else if (result.eventChanged && st.activeEvent) {
+          Eco.UI.showEventToast(st.activeEvent.icon + " " + st.activeEvent.name);
+        }
       }
     },
 

@@ -24,7 +24,9 @@
         screenWin: $("screen-win"),
         screenGameOver: $("screen-gameover"),
         screenConfirm: $("screen-confirm"),
+        screenEcosystem: $("screen-ecosystem"),
 
+        btnContinueGame: $("btn-continue-game"),
         confirmTitle: $("confirm-title"),
         confirmDesc: $("confirm-desc"),
 
@@ -55,17 +57,32 @@
         valPollution: $("val-pollution"),
         deltaPollution: $("delta-pollution"),
         meterPollution: $("meter-pollution"),
+        valWaste: $("val-waste"),
+        deltaWaste: $("delta-waste"),
+        meterWaste: $("meter-waste"),
+        valBiodiversity: $("val-biodiversity"),
+        meterBiodiversity: $("meter-biodiversity"),
         valVillagers: $("val-villagers"),
         valCapacity: $("val-capacity"),
         meterVillagers: $("meter-villagers"),
         housingFullBadge: $("housing-full-badge"),
+        hudEcoScore: $("hud-eco-score"),
 
         statusBanner: $("status-banner"),
         statusBannerText: $("status-banner-text"),
+        eventPill: $("event-pill"),
+        eventPillText: $("event-pill-text"),
+        eventToast: $("event-toast"),
         activeToolName: $("active-tool-name"),
         btnClearTool: $("btn-clear-tool"),
         dailyLog: $("daily-log"),
         hoverTooltip: $("hover-tooltip"),
+
+        ecoModalScore: $("eco-modal-score"),
+        ecoCompostCount: $("eco-compost-count"),
+        ecoEventBanner: $("eco-event-banner"),
+        ecoOverviewGrid: $("eco-overview-grid"),
+        ecoPoliciesGrid: $("eco-policies-grid"),
 
         winTitle: $("win-title"),
         winDesc: $("win-desc"),
@@ -85,12 +102,13 @@
     },
 
     showOverlay: function (name) {
-      var overlays = ["screenMenu", "screenLevels", "screenGuide", "screenPause", "screenWin", "screenGameOver", "screenConfirm"];
+      var overlays = ["screenMenu", "screenLevels", "screenGuide", "screenPause", "screenWin", "screenGameOver", "screenConfirm", "screenEcosystem"];
       for (var i = 0; i < overlays.length; i++) {
         this.els[overlays[i]].classList.remove("active");
       }
 
       if (name === "menu") {
+        this.updateMenuContinue();
         this.els.screenGame.classList.add("hidden");
         this.els.screenMenu.classList.add("active");
       } else if (name === "levels") {
@@ -112,7 +130,27 @@
       } else if (name === "confirm") {
         this.els.screenGame.classList.remove("hidden");
         this.els.screenConfirm.classList.add("active");
+      } else if (name === "ecosystem") {
+        this.els.screenGame.classList.remove("hidden");
+        this.renderEcosystemModal();
+        this.els.screenEcosystem.classList.add("active");
       }
+    },
+
+    updateMenuContinue: function () {
+      if (!this.els.btnContinueGame) return;
+      this.els.btnContinueGame.classList.toggle("hidden", !Eco.Simulation.hasSavedGame());
+    },
+
+    showEventToast: function (msg) {
+      if (!this.els.eventToast || !msg) return;
+      this.els.eventToast.textContent = msg;
+      this.els.eventToast.classList.remove("hidden");
+      clearTimeout(this._toastTimer);
+      var self = this;
+      this._toastTimer = setTimeout(function () {
+        self.els.eventToast.classList.add("hidden");
+      }, 3400);
     },
 
     showConfirmDemolish: function (buildingName) {
@@ -240,6 +278,23 @@
       this.els.deltaPollution.textContent = (bd.net.pollution >= 0 ? "+" : "") + bd.net.pollution + "/d";
       this.els.deltaPollution.className = bd.net.pollution <= 0 ? "pos" : "neg";
 
+      this.els.valWaste.textContent = st.waste;
+      this._setMeter(this.els.meterWaste, st.waste, 100);
+      this._setPillState("waste", st.waste >= 50, st.waste >= 80);
+      this.els.deltaWaste.textContent = (bd.waste.net >= 0 ? "+" : "") + bd.waste.net + "/d";
+      this.els.deltaWaste.className = bd.waste.net <= 0 ? "pos" : "neg";
+
+      this.els.valBiodiversity.textContent = st.biodiversity;
+      this._setMeter(this.els.meterBiodiversity, st.biodiversity, 100);
+      this._setPillState("biodiversity", st.biodiversity < 45, st.biodiversity < 25);
+
+      this.els.hudEcoScore.textContent = Eco.Simulation.getEcoScore() + "%";
+
+      var season = Eco.SEASONS[st.seasonIndex || 0];
+      var ev = st.activeEvent || Eco.EVENTS.gentle_breeze;
+      this.els.eventPillText.textContent = season.icon + " " + season.name + " • " + ev.icon + " " + ev.name;
+      this.els.eventPill.title = ev.desc;
+
       this.els.valVillagers.textContent = st.villagers;
       this.els.valCapacity.textContent = "/" + st.capacity;
       this._setMeter(this.els.meterVillagers, st.villagers, st.capacity);
@@ -260,6 +315,67 @@
       this.updateBuildAffordability();
       this.renderObjectives();
       this.renderInspector(selectedTile);
+      if (this.els.screenEcosystem.classList.contains("active")) {
+        this.renderEcosystemModal();
+      }
+    },
+
+    renderEcosystemModal: function () {
+      var st = Eco.Simulation.state;
+      if (!st) return;
+      var score = Eco.Simulation.getEcoScore();
+      this.els.ecoModalScore.textContent = score + "% Eco Health";
+      this.els.ecoCompostCount.textContent = st.compost;
+
+      var season = Eco.SEASONS[st.seasonIndex || 0];
+      var ev = st.activeEvent || Eco.EVENTS.gentle_breeze;
+      this.els.ecoEventBanner.innerHTML =
+        "<strong>" + season.icon + " " + season.name + " • " + ev.icon + " " + ev.name + ":</strong> " + ev.desc;
+
+      var items = Eco.Simulation.getEcosystemOverview();
+      var html = "";
+      for (var i = 0; i < items.length; i++) {
+        var it = items[i];
+        html +=
+          '<div class="eco-card status-' + it.status + '">' +
+            '<div class="eco-card-top">' +
+              "<span>" + it.icon + " " + it.label + "</span>" +
+              '<span class="eco-card-val">' + it.valueText + "</span>" +
+            "</div>" +
+            '<div class="eco-card-bar"><div class="eco-card-bar-fill" style="width:' + Math.max(0, Math.min(100, it.pct)) + '%"></div></div>' +
+            '<p class="eco-card-desc">' + it.explanation + "</p>" +
+          "</div>";
+      }
+      this.els.ecoOverviewGrid.innerHTML = html;
+
+      var polHtml = "";
+      for (var p = 0; p < Eco.POLICY_ORDER.length; p++) {
+        var pId = Eco.POLICY_ORDER[p];
+        var pol = Eco.POLICIES[pId];
+        var isOn = Boolean(st.policies[pId]);
+        var unlocked = Boolean(st.unlockedPolicies[pId]);
+        var costParts = [];
+        if (pol.cost.food) costParts.push("🌾" + pol.cost.food);
+        if (pol.cost.water) costParts.push("💧" + pol.cost.water);
+        if (pol.cost.energy) costParts.push("⚡" + pol.cost.energy);
+        var costText = unlocked ? "Unlocked" : "Setup: " + costParts.join(" ");
+
+        polHtml +=
+          '<div class="policy-card' + (isOn ? " active" : "") + '">' +
+            '<div class="policy-card-head">' +
+              "<span>" + pol.icon + " " + pol.name + "</span>" +
+              '<button class="pixel-btn pixel-btn-xs ' + (isOn ? "pixel-btn-primary" : "pixel-btn-cream") + '" data-toggle-policy="' + pId + '" type="button">' +
+                (isOn ? "ON" : "Enable") +
+              "</button>" +
+            "</div>" +
+            "<p>" + pol.desc + "</p>" +
+            '<div class="policy-card-foot">' +
+              "<span>" + costText + "</span>" +
+              "<span>" + (pol.dailyEnergy ? pol.dailyEnergy + " ⚡/d" : "0 upkeep") + "</span>" +
+            "</div>" +
+          "</div>";
+      }
+      this.els.ecoPoliciesGrid.innerHTML = polHtml;
     },
 
     _setResource: function (key, value, delta, warn, crit) {
@@ -374,6 +490,33 @@
           tagsHtml += '<span class="insp-tag bonus">★ ' + adj.labels[i] + "</span>";
         }
 
+        var farmHtml = "";
+        if (b.id === "farm") {
+          var crop = Eco.CROPS[tile.building.cropType || "wheat"];
+          var stages = ["Sprouting", "Growing", "Harvest Ready"];
+          var stageLabel = stages[tile.building.growthStage || 0];
+          var cropBtns = "";
+          for (var ci = 0; ci < Eco.CROP_ORDER.length; ci++) {
+            var cid = Eco.CROP_ORDER[ci];
+            var cObj = Eco.CROPS[cid];
+            cropBtns +=
+              '<button class="crop-btn' + (crop.id === cid ? " active" : "") + '" data-set-crop="' + cid + '" type="button" title="' + cObj.desc + '">' +
+              cObj.icon + " " + cObj.name.split(" ")[1] +
+              "</button>";
+          }
+          var compText = tile.building.compostDays > 0
+            ? "Composted (" + tile.building.compostDays + "d left)"
+            : "♻ Compost (+4 Food, cost 2)";
+          farmHtml =
+            '<div class="insp-farm-controls">' +
+              '<div class="insp-sub">Stage: <strong>' + stageLabel + "</strong> • Crop: <strong>" + crop.name + "</strong></div>" +
+              '<div class="insp-crop-row">' + cropBtns + "</div>" +
+              '<button class="compost-btn" data-compost-farm="1" type="button"' +
+                (tile.building.compostDays >= 3 || Eco.Simulation.state.compost < 2 ? " disabled" : "") +
+              ">" + compText + "</button>" +
+            "</div>";
+        }
+
         body.innerHTML =
           '<div class="insp-header">' +
             '<div class="insp-icon-box"><canvas id="insp-canvas" width="32" height="32"></canvas></div>' +
@@ -383,7 +526,8 @@
             "</div>" +
           "</div>" +
           "<div>" + b.desc + "</div>" +
-          '<div class="insp-tags">' + tagsHtml + "</div>";
+          '<div class="insp-tags">' + tagsHtml + "</div>" +
+          farmHtml;
 
         Eco.Renderer.drawBuildingIcon($("insp-canvas"), b.id);
       } else {

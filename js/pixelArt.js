@@ -65,9 +65,13 @@
   Eco.Renderer = {
     sprites: {},
     grassVariants: [],
+    forestVariants: [],
+    flowerVariants: [],
     floatingTexts: [],
     villagers: [],
     butterflies: [],
+    wildlife: [],
+    raindrops: [],
     clouds: [],
     dayFlash: 0,
 
@@ -90,6 +94,51 @@
         { x: 280, y: 470, phase: 4.3, color: "#ffb8cc" },
         { x: 520, y: 540, phase: 1.2, color: "#d4ff9e" }
       ];
+      this.raindrops = [];
+      for (var r = 0; r < 55; r++) {
+        this.raindrops.push({
+          x: Math.random() * 740,
+          y: Math.random() * 740,
+          len: 10 + Math.random() * 10,
+          speed: 260 + Math.random() * 110
+        });
+      }
+    },
+
+    syncWildlife: function (biodiversity) {
+      var bio = typeof biodiversity === "number" ? biodiversity : 60;
+      var targetCount = Math.max(2, Math.min(11, Math.round(bio / 10)));
+      var forestSpots = [];
+      var pondSpots = [];
+      for (var r = 0; r < Eco.Map.rows; r++) {
+        for (var c = 0; c < Eco.Map.cols; c++) {
+          var t = Eco.Map.tiles[r][c];
+          if (t.terrain === Eco.TERRAIN.FOREST || t.terrain === Eco.TERRAIN.FLOWER || (t.building && t.building.type === "tree")) {
+            forestSpots.push({ col: c, row: r });
+          } else if (t.terrain === Eco.TERRAIN.POND || t.terrain === Eco.TERRAIN.RIVER) {
+            pondSpots.push({ col: c, row: r });
+          }
+        }
+      }
+      if (!forestSpots.length) forestSpots.push({ col: 1, row: 1 });
+      if (!pondSpots.length) pondSpots.push({ col: 9, row: 5 });
+
+      while (this.wildlife.length < targetCount) {
+        var idx = this.wildlife.length;
+        var kind = idx % 3 === 0 ? "bird" : (idx % 3 === 1 && pondSpots.length ? "duck" : "bunny");
+        var spot = kind === "duck" ? pondSpots[idx % pondSpots.length] : forestSpots[idx % forestSpots.length];
+        this.wildlife.push({
+          kind: kind,
+          x: (spot.col + 0.5) * Eco.TILE_PX,
+          y: (spot.row + 0.5) * Eco.TILE_PX,
+          ox: (spot.col + 0.5) * Eco.TILE_PX,
+          oy: (spot.row + 0.5) * Eco.TILE_PX,
+          phase: idx * 1.4 + Math.random()
+        });
+      }
+      if (this.wildlife.length > targetCount) {
+        this.wildlife.length = targetCount;
+      }
     },
 
     syncVillagers: function (count) {
@@ -204,36 +253,60 @@
       }
       this.sprites.path = cp;
 
-      // Wildflower Patch (plump cartoon blossoms)
-      var cf = makeOffscreen(S);
-      var gf = cf.getContext("2d");
-      var blossoms = [
-        [24, 28, "#fff8d6", "#f0a932"],
-        [66, 26, "#ffd6e0", "#e35b7c"],
-        [34, 68, "#d2f0ff", "#4c9ed4"],
-        [70, 66, "#fff5c4", "#ee9e2b"]
+      // Wildflower Patch variations
+      var flowerSchemes = [
+        [["#fff8d6", "#f0a932"], ["#ffd6e0", "#e35b7c"], ["#d2f0ff", "#4c9ed4"], ["#fff5c4", "#ee9e2b"]],
+        [["#e9d8ff", "#8c5cd6"], ["#fff6cf", "#e8a135"], ["#ffdce8", "#df6185"], ["#d9f5d0", "#61ab56"]],
+        [["#ffd9c2", "#e86e43"], ["#d6f2ff", "#499ad1"], ["#fff7cc", "#ebb038"], ["#ffe2ee", "#d95b7a"]]
       ];
-      for (var i = 0; i < blossoms.length; i++) {
-        var bx = blossoms[i][0];
-        var by = blossoms[i][1];
-        // Tiny leaves
-        gf.fillStyle = "#549144";
-        gf.beginPath();
-        gf.ellipse(bx - 6, by + 6, 5, 3, -0.4, 0, Math.PI * 2);
-        gf.ellipse(bx + 6, by + 6, 5, 3, 0.4, 0, Math.PI * 2);
-        gf.fill();
-        // 5 rounded petals
-        for (var p = 0; p < 5; p++) {
-          var ang = (p * Math.PI * 2) / 5;
+      this.flowerVariants = [];
+      for (var fv = 0; fv < flowerSchemes.length; fv++) {
+        var cf = makeOffscreen(S);
+        var gf = cf.getContext("2d");
+        var scheme = flowerSchemes[fv];
+        var coords = [[24, 28], [66, 26], [34, 68], [70, 66]];
+        for (var i = 0; i < coords.length; i++) {
+          var bx = coords[i][0];
+          var by = coords[i][1];
+          gf.fillStyle = "#549144";
           gf.beginPath();
-          gf.arc(bx + Math.cos(ang) * 6, by + Math.sin(ang) * 6, 4.4, 0, Math.PI * 2);
-          fillStroke(gf, blossoms[i][2], "#634532", 1.5);
+          gf.ellipse(bx - 6, by + 6, 5, 3, -0.4, 0, Math.PI * 2);
+          gf.ellipse(bx + 6, by + 6, 5, 3, 0.4, 0, Math.PI * 2);
+          gf.fill();
+          for (var p = 0; p < 5; p++) {
+            var ang = (p * Math.PI * 2) / 5;
+            gf.beginPath();
+            gf.arc(bx + Math.cos(ang) * 6, by + Math.sin(ang) * 6, 4.4, 0, Math.PI * 2);
+            fillStroke(gf, scheme[i][0], "#634532", 1.5);
+          }
+          gf.beginPath();
+          gf.arc(bx, by, 3.8, 0, Math.PI * 2);
+          fillStroke(gf, scheme[i][1], "#634532", 1.5);
         }
-        gf.beginPath();
-        gf.arc(bx, by, 3.8, 0, Math.PI * 2);
-        fillStroke(gf, blossoms[i][3], "#634532", 1.5);
+        this.flowerVariants.push(cf);
       }
-      this.sprites.flower = cf;
+      this.sprites.flower = this.flowerVariants[0];
+
+      // Pond icon sprite (for Inspector)
+      var cpo = makeOffscreen(S);
+      var gpo = cpo.getContext("2d");
+      var poGrad = gpo.createRadialGradient(44, 42, 6, 48, 48, 36);
+      poGrad.addColorStop(0, "#8ce0f7");
+      poGrad.addColorStop(1, "#3d97c7");
+      gpo.beginPath();
+      gpo.ellipse(48, 48, 36, 28, 0, 0, Math.PI * 2);
+      fillStroke(gpo, poGrad, "#d9c99b", 5);
+      gpo.fillStyle = "#5ca652";
+      gpo.beginPath();
+      gpo.arc(36, 44, 8, 0.3, Math.PI * 1.9);
+      gpo.lineTo(36, 44);
+      gpo.closePath();
+      gpo.fill();
+      gpo.fillStyle = "#ffb8cc";
+      gpo.beginPath();
+      gpo.arc(37, 42, 3.5, 0, Math.PI * 2);
+      gpo.fill();
+      this.sprites.pond = cpo;
 
       // Rock tile (smooth rounded cartoon mossy boulders)
       var cr = makeOffscreen(S);
@@ -253,6 +326,10 @@
       gr.bezierCurveTo(72, 30, 78, 52, 72, 66);
       gr.quadraticCurveTo(46, 74, 20, 62);
       fillStroke(gr, rockGrad, INK, 3.2);
+      // Secondary pebble
+      gr.beginPath();
+      gr.ellipse(72, 64, 11, 8, -0.2, 0, Math.PI * 2);
+      fillStroke(gr, "#958d84", INK, 2.4);
       // Highlight & moss
       gr.fillStyle = "rgba(255,255,255,0.35)";
       gr.beginPath();
@@ -263,13 +340,55 @@
       fillStroke(gr, "#69a85a", "#355e33", 2);
       this.sprites.rock = cr;
 
-      // Ancient Woods (layered scalloped cartoon tree cluster)
-      var cfor = makeOffscreen(S);
-      var gfor = cfor.getContext("2d");
-      this._drawCartoonTree(gfor, 32, 46, 0.85, "#23542b", "#377a40", "#5aa65b");
-      this._drawCartoonTree(gfor, 62, 56, 0.82, "#1d4623", "#2d6834", "#4b914d");
-      this._drawCartoonTree(gfor, 46, 66, 0.78, "#295f32", "#3e8647", "#67b364");
-      this.sprites.forest = cfor;
+      // Ancient Woods variations (Oak, Pine & Birch mixes)
+      this.forestVariants = [];
+      for (var wv = 0; wv < 3; wv++) {
+        var cfor = makeOffscreen(S);
+        var gfor = cfor.getContext("2d");
+        if (wv === 0) {
+          this._drawCartoonTree(gfor, 32, 46, 0.85, "#23542b", "#377a40", "#5aa65b");
+          this._drawPineTree(gfor, 64, 58, 0.88);
+          this._drawCartoonTree(gfor, 45, 68, 0.78, "#295f32", "#3e8647", "#67b364");
+        } else if (wv === 1) {
+          this._drawPineTree(gfor, 32, 48, 0.92);
+          this._drawCartoonTree(gfor, 62, 54, 0.82, "#2f6b36", "#4fa153", "#84cf76");
+          this._drawCartoonTree(gfor, 46, 68, 0.76, "#23542b", "#377a40", "#5aa65b");
+        } else {
+          this._drawCartoonTree(gfor, 32, 48, 0.8, "#2c6131", "#4b964e", "#8ad176");
+          this._drawCartoonTree(gfor, 62, 56, 0.84, "#23542b", "#377a40", "#5aa65b");
+          this._drawPineTree(gfor, 48, 70, 0.86);
+        }
+        this.forestVariants.push(cfor);
+      }
+      this.sprites.forest = this.forestVariants[0];
+    },
+
+    _drawPineTree: function (g, cx, baseY, scale) {
+      g.save();
+      g.translate(cx, baseY);
+      g.scale(scale, scale);
+      g.fillStyle = "rgba(25, 52, 26, 0.28)";
+      g.beginPath();
+      g.ellipse(0, 12, 18, 6.5, 0, 0, Math.PI * 2);
+      g.fill();
+      roundRectPath(g, -4, -4, 8, 16, 3);
+      fillStroke(g, "#6b4730", INK, 2.5);
+      var tiers = [
+        [0, -10, 20, "#245934"],
+        [0, -23, 16, "#2e7040"],
+        [0, -35, 12, "#3f8c51"]
+      ];
+      for (var t = 0; t < tiers.length; t++) {
+        var ty = tiers[t][1];
+        var hw = tiers[t][2];
+        g.beginPath();
+        g.moveTo(0, ty - 18);
+        g.quadraticCurveTo(hw * 0.55, ty - 6, hw, ty + 4);
+        g.quadraticCurveTo(0, ty + 9, -hw, ty + 4);
+        g.quadraticCurveTo(-hw * 0.55, ty - 6, 0, ty - 18);
+        fillStroke(g, tiers[t][3], "#1e3d24", 2.5);
+      }
+      g.restore();
     },
 
     _drawCartoonTree: function (g, cx, baseY, scale, dark, mid, light) {
@@ -669,7 +788,9 @@
       roundRectPath(ctx, m, m, gridW, gridH, 12);
       ctx.clip();
       ctx.translate(m, m);
+      this._drawPonds(ctx, timeSec);
       this._drawVillagePaths(ctx);
+      this._drawBridges(ctx);
 
       for (var terrainRow = 0; terrainRow < rows; terrainRow++) {
         for (var terrainCol = 0; terrainCol < cols; terrainCol++) {
@@ -679,15 +800,16 @@
           if (
             terrainTile.terrain !== Eco.TERRAIN.GRASS &&
             terrainTile.terrain !== Eco.TERRAIN.RIVER &&
+            terrainTile.terrain !== Eco.TERRAIN.POND &&
             terrainTile.terrain !== Eco.TERRAIN.PATH
           ) {
-            ctx.drawImage(
-              this.sprites[terrainTile.terrain] || this.grassVariants[0],
-              terrainX,
-              terrainY,
-              Eco.TILE_PX,
-              Eco.TILE_PX
-            );
+            var tSpr = this.sprites[terrainTile.terrain] || this.grassVariants[0];
+            if (terrainTile.terrain === Eco.TERRAIN.FOREST && this.forestVariants.length) {
+              tSpr = this.forestVariants[(terrainCol * 3 + terrainRow) % this.forestVariants.length];
+            } else if (terrainTile.terrain === Eco.TERRAIN.FLOWER && this.flowerVariants.length) {
+              tSpr = this.flowerVariants[(terrainCol + terrainRow * 2) % this.flowerVariants.length];
+            }
+            ctx.drawImage(tSpr, terrainX, terrainY, Eco.TILE_PX, Eco.TILE_PX);
           }
           if (activeTool && activeTool !== "inspect") {
             ctx.strokeStyle = "rgba(38, 74, 38, 0.12)";
@@ -695,12 +817,13 @@
             ctx.strokeRect(terrainX + 0.5, terrainY + 0.5, Eco.TILE_PX - 1, Eco.TILE_PX - 1);
           }
           if (terrainTile.building) {
-            this._drawBuildingOnTile(ctx, terrainTile.building.type, terrainX, terrainY, terrainCol, terrainRow, timeSec);
+            this._drawBuildingOnTile(ctx, terrainTile, terrainX, terrainY, terrainCol, terrainRow, timeSec, dt, gameState);
           }
         }
       }
 
       this._updateAndDrawVillagers(ctx, dt, timeSec);
+      this._updateAndDrawWildlife(ctx, dt, timeSec, gameState);
       this._drawButterflies(ctx, timeSec);
 
       if (hoverTile && Eco.Map.inBounds(hoverTile.col, hoverTile.row)) {
@@ -718,6 +841,8 @@
 
       this._updateAndDrawFloatingTexts(ctx, dt);
       ctx.restore();
+
+      this._drawWeatherAndSeason(ctx, canvas.width, canvas.height, dt, timeSec, gameState);
 
       if (gameState && gameState.pollution > 35) {
         var alpha = Math.min(0.28, ((gameState.pollution - 35) / 65) * 0.28);
@@ -908,6 +1033,25 @@
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, w, h);
 
+      // Soft northern horizon sky & distant misty mountain silhouettes
+      var skyBand = ctx.createLinearGradient(0, 0, 0, m + 16);
+      skyBand.addColorStop(0, "rgba(170, 224, 246, 0.88)");
+      skyBand.addColorStop(1, "rgba(170, 224, 246, 0)");
+      ctx.fillStyle = skyBand;
+      ctx.fillRect(0, 0, w, m + 16);
+
+      ctx.fillStyle = "rgba(130, 174, 189, 0.55)";
+      ctx.beginPath();
+      ctx.moveTo(0, m * 0.85);
+      ctx.quadraticCurveTo(w * 0.14, m * 0.08, w * 0.28, m * 0.72);
+      ctx.quadraticCurveTo(w * 0.44, m * 0.14, w * 0.58, m * 0.68);
+      ctx.quadraticCurveTo(w * 0.76, m * 0.06, w * 0.9, m * 0.7);
+      ctx.lineTo(w, m * 0.5);
+      ctx.lineTo(w, m + 10);
+      ctx.lineTo(0, m + 10);
+      ctx.closePath();
+      ctx.fill();
+
       // Layered, rolling meadow shapes continue behind the playable valley.
       ctx.fillStyle = "rgba(220, 244, 166, 0.28)";
       ctx.beginPath();
@@ -920,15 +1064,21 @@
       ctx.ellipse(w * 0.08, h * 0.78, w * 0.28, h * 0.16, -0.15, 0, Math.PI * 2);
       ctx.fill();
 
-      // Small trees and flowering edges make the map boundary part of the landscape.
+      // Diverse trees and shrubs framing the borders
       var edgeTrees = [
-        [m * 0.48, m * 0.78, "#2d6937", "#438b48", "#69b65f"],
-        [w - m * 0.48, h - m * 0.78, "#2d6937", "#438b48", "#69b65f"],
-        [w - m * 0.48, m * 0.76, "#285f34", "#3c8042", "#61a957"],
-        [m * 0.48, h - m * 0.76, "#285f34", "#3c8042", "#61a957"]
+        [m * 0.48, m * 0.8, "#2d6937", "#438b48", "#69b65f", false],
+        [w - m * 0.48, h - m * 0.78, "#2d6937", "#438b48", "#69b65f", true],
+        [w - m * 0.48, m * 0.76, "#285f34", "#3c8042", "#61a957", true],
+        [m * 0.48, h - m * 0.76, "#285f34", "#3c8042", "#61a957", false],
+        [m * 0.46, h * 0.46, "#295f32", "#418846", "#6bb862", true],
+        [w - m * 0.46, h * 0.38, "#295f32", "#418846", "#6bb862", false]
       ];
       for (var ti = 0; ti < edgeTrees.length; ti++) {
-        this._drawCartoonTree(ctx, edgeTrees[ti][0], edgeTrees[ti][1], 0.42, edgeTrees[ti][2], edgeTrees[ti][3], edgeTrees[ti][4]);
+        if (edgeTrees[ti][5]) {
+          this._drawPineTree(ctx, edgeTrees[ti][0], edgeTrees[ti][1], 0.45);
+        } else {
+          this._drawCartoonTree(ctx, edgeTrees[ti][0], edgeTrees[ti][1], 0.42, edgeTrees[ti][2], edgeTrees[ti][3], edgeTrees[ti][4]);
+        }
       }
 
       var flowerSpots = [
@@ -967,22 +1117,231 @@
       fillStroke(ctx, null, "rgba(54, 110, 58, 0.34)", 2);
     },
 
-    _drawBuildingOnTile: function (ctx, type, x, y, c, r, timeSec) {
+    _drawPonds: function (ctx, timeSec) {
+      var visited = {};
+      for (var r = 0; r < Eco.Map.rows; r++) {
+        for (var c = 0; c < Eco.Map.cols; c++) {
+          var key = c + "," + r;
+          if (visited[key] || Eco.Map.tiles[r][c].terrain !== Eco.TERRAIN.POND) continue;
+          var right = Eco.Map.getTile(c + 1, r);
+          var down = Eco.Map.getTile(c, r + 1);
+          var cx = (c + 0.5) * Eco.TILE_PX;
+          var cy = (r + 0.5) * Eco.TILE_PX;
+          var rx = Eco.TILE_PX * 0.44;
+          var ry = Eco.TILE_PX * 0.38;
+
+          if (right && right.terrain === Eco.TERRAIN.POND) {
+            visited[(c + 1) + "," + r] = true;
+            cx = (c + 1) * Eco.TILE_PX;
+            rx = Eco.TILE_PX * 0.88;
+            ry = Eco.TILE_PX * 0.42;
+          } else if (down && down.terrain === Eco.TERRAIN.POND) {
+            visited[c + "," + (r + 1)] = true;
+            cy = (r + 1) * Eco.TILE_PX;
+            rx = Eco.TILE_PX * 0.42;
+            ry = Eco.TILE_PX * 0.86;
+          }
+          visited[key] = true;
+
+          ctx.save();
+          // Soft mossy & sandy shore
+          ctx.beginPath();
+          ctx.ellipse(cx, cy + 2, rx + 6, ry + 5, 0, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(45, 86, 44, 0.25)";
+          ctx.fill();
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, rx + 4, ry + 4, 0, 0, Math.PI * 2);
+          ctx.fillStyle = "#d9c99b";
+          ctx.fill();
+
+          // Tranquil pond water
+          var pg = ctx.createRadialGradient(cx - rx * 0.25, cy - ry * 0.2, 4, cx, cy, Math.max(rx, ry));
+          pg.addColorStop(0, "#91e3f7");
+          pg.addColorStop(1, "#3b96c6");
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+          fillStroke(ctx, pg, "#316e96", 1.8);
+
+          // Lily pads & lotus bloom
+          var padX = cx - rx * 0.35;
+          var padY = cy + ry * 0.1;
+          ctx.fillStyle = "#5ba650";
+          ctx.beginPath();
+          ctx.arc(padX, padY, 6, 0.35, Math.PI * 1.9);
+          ctx.lineTo(padX, padY);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = "#ffbfd3";
+          ctx.beginPath();
+          ctx.arc(padX + 1, padY - 1, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Animated shimmer
+          var sh = Math.sin(timeSec * 1.9 + c) * 3;
+          ctx.strokeStyle = "rgba(235, 252, 255, 0.65)";
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(cx + sh, cy - ry * 0.3);
+          ctx.quadraticCurveTo(cx + 8 + sh, cy - ry * 0.35, cx + 16 + sh, cy - ry * 0.3);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+    },
+
+    _drawBridges: function (ctx) {
+      var bridges = Eco.Map.getBridgePositions();
+      for (var i = 0; i < bridges.length; i++) {
+        var b = bridges[i];
+        var bx = b.col * Eco.TILE_PX;
+        var by = (b.row + 0.5) * Eco.TILE_PX;
+        ctx.save();
+        // Water shadow
+        ctx.fillStyle = "rgba(28, 52, 68, 0.32)";
+        roundRectPath(ctx, bx - 4, by - 9, Eco.TILE_PX + 8, 22, 5);
+        ctx.fill();
+        // Timber bridge deck
+        roundRectPath(ctx, bx - 4, by - 12, Eco.TILE_PX + 8, 22, 5);
+        fillStroke(ctx, "#b57d50", INK, 2.2);
+        // Individual planks
+        ctx.strokeStyle = "#7a4f30";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        for (var px = bx + 2; px < bx + Eco.TILE_PX; px += 8) {
+          ctx.moveTo(px, by - 11);
+          ctx.lineTo(px, by + 9);
+        }
+        ctx.stroke();
+        // Top & bottom handrails
+        roundRectPath(ctx, bx - 5, by - 14, Eco.TILE_PX + 10, 4, 2);
+        fillStroke(ctx, "#d9a977", INK, 1.8);
+        roundRectPath(ctx, bx - 5, by + 8, Eco.TILE_PX + 10, 4, 2);
+        fillStroke(ctx, "#d9a977", INK, 1.8);
+        ctx.restore();
+      }
+    },
+
+    _drawFarmDynamic: function (ctx, b, x, y, timeSec) {
+      // Base soil & wooden fence frame
+      var pad = 4;
+      var w = Eco.TILE_PX - pad * 2;
+      ctx.save();
+      roundRectPath(ctx, x + pad, y + pad, w, w, 7);
+      fillStroke(ctx, "#7c5438", "#4d321f", 2);
+
+      var crop = b.cropType || "wheat";
+      var stage = typeof b.growthStage === "number" ? b.growthStage : 2;
+      var sway = Math.sin(timeSec * 2 + x * 0.05) * 1.1;
+
+      for (var row = 0; row < 3; row++) {
+        var ry = y + 12 + row * 10;
+        roundRectPath(ctx, x + 8, ry, Eco.TILE_PX - 16, 5, 2.5);
+        ctx.fillStyle = b.compostDays > 0 ? "#4e331f" : "#5e3e26";
+        ctx.fill();
+
+        for (var cx = x + 12; cx <= x + Eco.TILE_PX - 12; cx += 8) {
+          if (stage === 0) {
+            // Tiny green sprouts
+            ctx.fillStyle = "#89d472";
+            ctx.beginPath();
+            ctx.arc(cx, ry + 1, 2, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (crop === "wheat") {
+            ctx.strokeStyle = stage === 2 ? "#f2c94c" : "#6fc25d";
+            ctx.lineWidth = stage === 2 ? 2.2 : 1.8;
+            ctx.beginPath();
+            ctx.moveTo(cx, ry + 2);
+            ctx.quadraticCurveTo(cx + sway, ry - 4, cx + sway * 1.3, ry - (stage === 2 ? 6 : 4));
+            ctx.stroke();
+          } else if (crop === "veggies") {
+            ctx.beginPath();
+            ctx.arc(cx, ry, stage === 2 ? 3.6 : 2.6, 0, Math.PI * 2);
+            fillStroke(ctx, stage === 2 ? "#59b856" : "#80ce6b", "#2a5d29", 1.3);
+            if (stage === 2 && (cx + row) % 2 === 0) {
+              ctx.fillStyle = "#f28c38";
+              ctx.beginPath();
+              ctx.arc(cx + 1.5, ry + 1, 1.7, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          } else {
+            // Orchard berry bushes
+            ctx.beginPath();
+            ctx.arc(cx, ry - 0.5, stage === 2 ? 4 : 2.8, 0, Math.PI * 2);
+            fillStroke(ctx, "#469449", "#245227", 1.3);
+            if (stage === 2) {
+              ctx.fillStyle = "#e84a6f";
+              ctx.beginPath();
+              ctx.arc(cx - 1, ry - 1.5, 1.3, 0, Math.PI * 2);
+              ctx.arc(cx + 1.5, ry + 0.5, 1.2, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        }
+      }
+
+      // Composted fertile gold rim indicator
+      if (b.compostDays > 0) {
+        ctx.fillStyle = "#ffdf70";
+        ctx.beginPath();
+        ctx.arc(x + Eco.TILE_PX - 9, y + 9, 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    },
+
+    _drawBuildingOnTile: function (ctx, tile, x, y, c, r, timeSec, dt, gameState) {
+      var b = tile.building;
+      var type = b.type;
+
+      ctx.save();
+      if (tile.buildAnim && tile.buildAnim > 0) {
+        tile.buildAnim = Math.max(0, tile.buildAnim - dt * 3.8);
+        var t = 1 - tile.buildAnim;
+        var scale = 0.55 + 0.45 * t + Math.sin(t * Math.PI) * 0.16;
+        var cx = x + Eco.TILE_PX * 0.5;
+        var cy = y + Eco.TILE_PX * 0.5;
+        ctx.translate(cx, cy);
+        ctx.scale(scale, scale);
+        ctx.translate(-cx, -cy);
+      }
+
+      if (type === "farm") {
+        this._drawFarmDynamic(ctx, b, x, y, timeSec);
+        ctx.restore();
+        return;
+      }
+
       if (type === "turbine") {
         ctx.drawImage(this.sprites.turbineBase, x, y, Eco.TILE_PX, Eco.TILE_PX);
-        this._drawCartoonBlades(ctx, x + Eco.TILE_PX * 0.5, y + Eco.TILE_PX * 0.28, timeSec * 2.4 + c * 0.7, 13);
+        var evId = gameState && gameState.activeEvent ? gameState.activeEvent.id : "";
+        var speedMult = evId === "strong_winds" ? 1.85 : (evId === "cloudy_calm" ? 0.5 : 1);
+        this._drawCartoonBlades(ctx, x + Eco.TILE_PX * 0.5, y + Eco.TILE_PX * 0.28, timeSec * 2.4 * speedMult + c * 0.7, 13);
+        ctx.restore();
         return;
       }
 
       if (type === "tree") {
         var sway = Math.sin(timeSec * 2.1 + c + r) * 1.4;
         ctx.drawImage(this.sprites.tree, x + sway, y, Eco.TILE_PX, Eco.TILE_PX);
+        ctx.restore();
         return;
       }
 
       var spr = this.sprites[type];
       if (spr) {
         ctx.drawImage(spr, x, y, Eco.TILE_PX, Eco.TILE_PX);
+      }
+
+      // Rainwater barrel badge beside Wells when Rainwater Harvesting is active
+      if (type === "well" && gameState && gameState.policies && gameState.policies.rainwater) {
+        roundRectPath(ctx, x + 33, y + 28, 9, 12, 3);
+        fillStroke(ctx, "#52a9db", INK, 1.5);
+      }
+
+      // Compost bin beside Recycling Hub when Composting policy is active
+      if (type === "recycling" && gameState && gameState.policies && gameState.policies.composting) {
+        roundRectPath(ctx, x + 34, y + 29, 10, 10, 2.5);
+        fillStroke(ctx, "#87bd5c", INK, 1.5);
       }
 
       // Soft round cartoon chimney smoke puff
@@ -1003,6 +1362,110 @@
         ctx.moveTo(x + 15, y + 25);
         ctx.lineTo(x + 26, y + 14);
         ctx.stroke();
+      }
+      ctx.restore();
+    },
+
+    _updateAndDrawWildlife: function (ctx, dt, timeSec, gameState) {
+      if (!this.wildlife.length) return;
+      for (var i = 0; i < this.wildlife.length; i++) {
+        var w = this.wildlife[i];
+        if (w.kind === "bird") {
+          var bx = ((timeSec * 22 + w.phase * 90) % (Eco.Map.cols * Eco.TILE_PX + 40)) - 20;
+          var by = w.oy + Math.sin(timeSec * 2.4 + w.phase) * 18;
+          ctx.strokeStyle = "#3f3328";
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(bx - 5, by);
+          ctx.quadraticCurveTo(bx - 2, by - 4, bx, by);
+          ctx.quadraticCurveTo(bx + 2, by - 4, bx + 5, by);
+          ctx.stroke();
+        } else if (w.kind === "duck") {
+          var dx = w.ox + Math.sin(timeSec * 0.9 + w.phase) * 10;
+          var dy = w.oy + Math.cos(timeSec * 0.7 + w.phase) * 5;
+          ctx.fillStyle = "#fff8dc";
+          ctx.strokeStyle = INK;
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.ellipse(dx, dy, 4.2, 2.8, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(dx + 3, dy - 2, 2.2, 0, Math.PI * 2);
+          ctx.fillStyle = "#4d9158";
+          ctx.fill();
+          ctx.stroke();
+        } else {
+          // Hopping meadow bunny
+          var hop = Math.abs(Math.sin(timeSec * 3.2 + w.phase)) * 3;
+          var rx = w.ox + Math.sin(timeSec * 0.6 + w.phase) * 16;
+          var ry = w.oy + Math.cos(timeSec * 0.5 + w.phase) * 8 - hop;
+          ctx.fillStyle = "rgba(35, 62, 35, 0.2)";
+          ctx.beginPath();
+          ctx.ellipse(rx, ry + hop + 3, 3.8, 1.6, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#f7ebd9";
+          ctx.strokeStyle = INK;
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.ellipse(rx, ry, 3.6, 2.8, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          // Tiny bunny ears
+          ctx.beginPath();
+          ctx.ellipse(rx - 1, ry - 4.2, 1, 2.6, -0.2, 0, Math.PI * 2);
+          ctx.ellipse(rx + 1.4, ry - 4.2, 1, 2.6, 0.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+      }
+    },
+
+    _drawWeatherAndSeason: function (ctx, w, h, dt, timeSec, gameState) {
+      if (!gameState) return;
+      var season = Eco.SEASONS[gameState.seasonIndex || 0];
+      if (season && season.tint) {
+        ctx.fillStyle = season.tint;
+        ctx.fillRect(0, 0, w, h);
+      }
+
+      var evId = gameState.activeEvent ? gameState.activeEvent.id : "";
+      if (evId === "heavy_rain") {
+        ctx.fillStyle = "rgba(70, 108, 138, 0.14)";
+        ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = "rgba(205, 238, 255, 0.55)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        for (var i = 0; i < this.raindrops.length; i++) {
+          var rd = this.raindrops[i];
+          rd.y += rd.speed * dt;
+          rd.x -= rd.speed * 0.22 * dt;
+          if (rd.y > h) rd.y = -15;
+          if (rd.x < -15) rd.x = w + 10;
+          ctx.moveTo(rd.x, rd.y);
+          ctx.lineTo(rd.x - 3, rd.y + rd.len);
+        }
+        ctx.stroke();
+      } else if (evId === "strong_winds") {
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.28)";
+        ctx.lineWidth = 2;
+        for (var g = 0; g < 4; g++) {
+          var gx = ((timeSec * 140 + g * 190) % (w + 160)) - 80;
+          var gy = 110 + g * 165 + Math.sin(timeSec * 2 + g) * 12;
+          ctx.beginPath();
+          ctx.moveTo(gx, gy);
+          ctx.quadraticCurveTo(gx + 34, gy - 8, gx + 68, gy);
+          ctx.stroke();
+        }
+      } else if (evId === "drought") {
+        ctx.fillStyle = "rgba(245, 190, 95, 0.10)";
+        ctx.fillRect(0, 0, w, h);
+      } else if (evId === "sunny_bloom") {
+        var sg = ctx.createRadialGradient(w * 0.12, h * 0.1, 10, w * 0.12, h * 0.1, w * 0.55);
+        sg.addColorStop(0, "rgba(255, 246, 175, 0.16)");
+        sg.addColorStop(1, "rgba(255, 246, 175, 0)");
+        ctx.fillStyle = sg;
+        ctx.fillRect(0, 0, w, h);
       }
     },
 
