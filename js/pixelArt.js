@@ -2263,11 +2263,30 @@
           this._drawCartoonBlades(bctx, w * 0.1975, h * 0.487, timeSec * 1.45, 23);
 
           bctx.drawImage(this.sprites.solar, w * 0.24, h * 0.61, 56, 56);
+          if (Math.sin(timeSec * 2.2) > 0.65) {
+            bctx.strokeStyle = "rgba(255, 255, 255, 0.78)";
+            bctx.lineWidth = 2.4;
+            bctx.beginPath();
+            bctx.moveTo(w * 0.24 + 18, h * 0.61 + 29);
+            bctx.lineTo(w * 0.24 + 31, h * 0.61 + 16);
+            bctx.stroke();
+          }
           bctx.drawImage(this.sprites.house, w * 0.08, h * 0.68, 86, 86);
           bctx.drawImage(this.sprites.farm, w * 0.18, h * 0.72, 76, 76);
           bctx.drawImage(this.sprites.well, w * 0.26, h * 0.77, 64, 64);
           this._drawCartoonTree(bctx, w * 0.04, h * 0.84, 1.1, "#1f4925", "#35733c", "#5ca85a");
           this._drawPineTree(bctx, w * 0.29, h * 0.87, 0.88);
+
+          // Chimney smoke puffs rising from both menu cottages
+          for (var mp = 0; mp < 2; mp++) {
+            var mPuff = (timeSec * 0.75 + mp * 0.9) % 2;
+            var mAlpha = (1 - mPuff / 2) * 0.65;
+            bctx.fillStyle = "rgba(255, 252, 244, " + mAlpha.toFixed(2) + ")";
+            bctx.beginPath();
+            bctx.arc(w * 0.08 + 60 + Math.sin(timeSec * 2 + mp) * 3, h * 0.68 + 8 - mPuff * 16, 4 + mPuff * 2.4, 0, Math.PI * 2);
+            bctx.arc(w * 0.82 + 58 + Math.cos(timeSec * 2 + mp) * 3, h * 0.6 + 8 - mPuff * 16, 3.8 + mPuff * 2.2, 0, Math.PI * 2);
+            bctx.fill();
+          }
 
           // Right riverbank village (Cottages, Recycling Hub, Garden, Trees)
           this._drawPineTree(bctx, w * 0.94, h * 0.6, 0.95);
@@ -2277,6 +2296,38 @@
           bctx.drawImage(this.sprites.house, w * 0.72, h * 0.79, 76, 76);
           bctx.drawImage(this.sprites.farm, w * 0.89, h * 0.72, 72, 72);
           this._drawCartoonTree(bctx, w * 0.95, h * 0.85, 1.08, "#23542b", "#377a40", "#5aa65b");
+        }
+
+        // Duck swimming in menu pond & wooden signpost along path
+        var mdx = pondX + 8 + Math.sin(timeSec * 1.1) * 9;
+        var mdy = pondY - 2 + Math.cos(timeSec * 0.9) * 3;
+        bctx.fillStyle = "#fff8dc";
+        bctx.strokeStyle = INK;
+        bctx.lineWidth = 1.2;
+        bctx.beginPath();
+        bctx.ellipse(mdx, mdy, 5, 3.2, 0, 0, Math.PI * 2);
+        bctx.fill();
+        bctx.stroke();
+        bctx.beginPath();
+        bctx.arc(mdx + 4, mdy - 2.4, 2.6, 0, Math.PI * 2);
+        bctx.fillStyle = "#4d9158";
+        bctx.fill();
+        bctx.stroke();
+
+        // Fluttering butterflies over menu meadow
+        var mBflies = [[w * 0.15, h * 0.88, "#ffdf70", 0.3], [w * 0.86, h * 0.9, "#ffb8cc", 2.0]];
+        for (var mb = 0; mb < mBflies.length; mb++) {
+          var mbx = mBflies[mb][0] + Math.sin(timeSec * 1.1 + mBflies[mb][3]) * 24;
+          var mby = mBflies[mb][1] + Math.cos(timeSec * 1.5 + mBflies[mb][3]) * 10;
+          var mwing = 3 + Math.abs(Math.sin(timeSec * 10 + mb)) * 2.5;
+          bctx.fillStyle = mBflies[mb][2];
+          bctx.strokeStyle = INK;
+          bctx.lineWidth = 1;
+          bctx.beginPath();
+          bctx.ellipse(mbx - mwing * 0.7, mby, mwing, 2.4, -0.3, 0, Math.PI * 2);
+          bctx.ellipse(mbx + mwing * 0.7, mby, mwing, 2.4, 0.3, 0, Math.PI * 2);
+          bctx.fill();
+          bctx.stroke();
         }
 
         // 8. Living details: soaring birds, fluttering butterflies & drifting leaves
