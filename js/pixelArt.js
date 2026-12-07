@@ -1281,6 +1281,12 @@
           ctx.moveTo(cx + sh, cy - ry * 0.3);
           ctx.quadraticCurveTo(cx + 8 + sh, cy - ry * 0.35, cx + 16 + sh, cy - ry * 0.3);
           ctx.stroke();
+          var ringR = 3 + ((timeSec * 4 + c) % 6);
+          ctx.strokeStyle = "rgba(235, 252, 255, " + (0.45 - ringR / 18).toFixed(2) + ")";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.ellipse(cx + rx * 0.25, cy + ry * 0.2, ringR, ringR * 0.5, 0, 0, Math.PI * 2);
+          ctx.stroke();
           ctx.restore();
         }
       }
