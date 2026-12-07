@@ -851,7 +851,8 @@
             } else if (terrainTile.terrain === Eco.TERRAIN.FLOWER && this.flowerVariants.length) {
               tSpr = this.flowerVariants[(terrainCol + terrainRow * 2) % this.flowerVariants.length];
             }
-            ctx.drawImage(tSpr, terrainX, terrainY, Eco.TILE_PX, Eco.TILE_PX);
+            var swayX = terrainTile.terrain === Eco.TERRAIN.FLOWER ? Math.sin(timeSec * 1.9 + terrainCol + terrainRow) * 0.8 : 0;
+            ctx.drawImage(tSpr, terrainX + swayX, terrainY, Eco.TILE_PX, Eco.TILE_PX);
           }
           if (activeTool && activeTool !== "inspect") {
             ctx.strokeStyle = "rgba(38, 74, 38, 0.12)";
