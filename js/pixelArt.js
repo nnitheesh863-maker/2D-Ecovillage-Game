@@ -1376,6 +1376,16 @@
         ctx.beginPath();
         ctx.arc(x + Eco.TILE_PX - 9, y + 9, 3, 0, Math.PI * 2);
         ctx.fill();
+        ctx.strokeStyle = "#8a5a14";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+      // Tiny wooden garden sign / mini scarecrow on harvest-ready farms
+      if (stage === 2) {
+        ctx.fillStyle = "#c9925a";
+        ctx.fillRect(x + 8, y + 7, 2.2, 7);
+        ctx.fillStyle = "#f2d28b";
+        ctx.fillRect(x + 6, y + 6, 6, 3.2);
       }
       ctx.restore();
     },
@@ -1398,6 +1408,16 @@
 
       if (type === "farm") {
         this._drawFarmDynamic(ctx, b, x, y, timeSec);
+        // Subtle water sparkle when irrigated by nearby River, Pond, or Well
+        var farmAdj = Eco.Map.getAdjacencyBonus(c, r, "farm");
+        if (farmAdj.food > 0) {
+          var dropY = y + 10 + ((timeSec * 14 + c) % 10);
+          ctx.fillStyle = "rgba(130, 224, 255, 0.8)";
+          ctx.beginPath();
+          ctx.arc(x + 12, dropY, 1.8, 0, Math.PI * 2);
+          ctx.arc(x + 36, dropY - 3, 1.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
         ctx.restore();
         return;
       }
@@ -1451,21 +1471,37 @@
         roundRectPath(ctx, x + 33, y + 28, 9, 12, 3);
         fillStroke(ctx, "#52a9db", INK, 1.5);
       }
+      if (type === "well" && Math.sin(timeSec * 2.8 + r) > 0.3) {
+        ctx.strokeStyle = "rgba(232, 252, 255, 0.75)";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(x + 24, y + 30, 3.2, 0.3, 2.2);
+        ctx.stroke();
+      }
 
       // Compost bin beside Recycling Hub when Composting policy is active
       if (type === "recycling" && gameState && gameState.policies && gameState.policies.composting) {
         roundRectPath(ctx, x + 34, y + 29, 10, 10, 2.5);
         fillStroke(ctx, "#87bd5c", INK, 1.5);
       }
-
-      // Soft round cartoon chimney smoke puff
-      if (type === "house") {
-        var puff = (timeSec * 0.9 + c * 0.9 + r) % 2;
-        var alpha = (1 - puff / 2) * 0.72;
-        ctx.fillStyle = "rgba(255, 252, 244, " + alpha.toFixed(2) + ")";
+      if (type === "recycling") {
+        var pulseR = 0.55 + Math.sin(timeSec * 3.2 + c) * 0.35;
+        ctx.fillStyle = "rgba(148, 245, 130, " + pulseR.toFixed(2) + ")";
         ctx.beginPath();
-        ctx.arc(x + 34 + Math.sin(timeSec * 2 + c) * 2.5, y + 6 - puff * 9, 2.8 + puff * 1.6, 0, Math.PI * 2);
+        ctx.arc(x + 24, y + 16, 2.1, 0, Math.PI * 2);
         ctx.fill();
+      }
+
+      // Soft round cartoon chimney smoke puffs (layered)
+      if (type === "house") {
+        for (var sp = 0; sp < 2; sp++) {
+          var puff = (timeSec * 0.85 + c * 0.9 + r + sp * 1.0) % 2;
+          var alpha = (1 - puff / 2) * 0.68;
+          ctx.fillStyle = "rgba(255, 252, 244, " + alpha.toFixed(2) + ")";
+          ctx.beginPath();
+          ctx.arc(x + 34 + Math.sin(timeSec * 2 + c + sp) * 2.5, y + 6 - puff * 10, 2.5 + puff * 1.6, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
 
       // Glossy diagonal glint on solar panels
