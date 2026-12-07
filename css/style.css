@@ -2437,6 +2437,8 @@ body {
 }
 
 .event-pill {
+  cursor: pointer;
+  transition: transform 0.14s ease, filter 0.14s ease;
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -2448,6 +2450,11 @@ body {
   font-size: 0.74rem;
   font-weight: 700;
   white-space: nowrap;
+}
+
+.event-pill:hover {
+  transform: translateY(-1px);
+  filter: brightness(0.98);
 }
 
 .event-toast {
