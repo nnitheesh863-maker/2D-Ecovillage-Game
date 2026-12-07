@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eco Village — Cozy Sustainability Simulation</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- ==================== MAIN MENU OVERLAY ==================== -->
+    <section id="screen-menu" class="screen-overlay screen-menu active" aria-label="Main Menu">
+      <div class="menu-backdrop-art" aria-hidden="true">
+        <canvas id="menu-bg-canvas" width="480" height="270"></canvas>
+      </div>
+      <div class="menu-card pixel-panel">
+        <div class="menu-emblem">
+          <canvas id="menu-emblem-canvas" width="64" height="64" aria-hidden="true"></canvas>
+        </div>
+        <p class="menu-kicker">NATURE SIMULATION • G0493</p>
+        <h1 class="game-title">ECO VILLAGE</h1>
+        <p class="game-subtitle">
+          Grow a thriving, cozy community in harmony with nature. Balance food, water,
+          clean energy, and the environment across every season.
+        </p>
+
+        <div class="menu-actions">
+          <button id="btn-start-game" class="pixel-btn pixel-btn-primary btn-lg" type="button">
+            ▶ Start Game
+          </button>
+          <button id="btn-open-levels" class="pixel-btn pixel-btn-secondary btn-lg" type="button">
+            🗺 Select Level
+          </button>
+          <button id="btn-open-guide" class="pixel-btn pixel-btn-cream" type="button">
+            📖 How to Play
+          </button>
+        </div>
+
+        <div class="menu-footer-row">
+          <button id="btn-menu-sound" class="pixel-btn pixel-btn-sm pixel-btn-cream" type="button">
+            🔊 Sound: ON
+          </button>
+          <span class="version-tag">100% Offline • HTML5 Canvas</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== LEVEL SELECT OVERLAY ==================== -->
+    <section id="screen-levels" class="screen-overlay" aria-label="Level Selection">
+      <div class="modal-card pixel-panel modal-wide">
+        <div class="modal-header">
+          <div>
+            <p class="modal-kicker">CHOOSE YOUR VALLEY</p>
+            <h2 class="modal-title">Select a Level</h2>
+          </div>
+          <button id="btn-levels-back" class="pixel-btn pixel-btn-sm pixel-btn-cream" type="button">
+            ← Back
+          </button>
+        </div>
+        <div id="level-cards-container" class="level-grid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== HOW TO PLAY OVERLAY ==================== -->
+    <section id="screen-guide" class="screen-overlay" aria-label="How to Play">
+      <div class="modal-card pixel-panel modal-wide">
+        <div class="modal-header">
+          <div>
+            <p class="modal-kicker">VILLAGER HANDBOOK</p>
+            <h2 class="modal-title">How to Play Eco Village</h2>
+          </div>
+          <button id="btn-guide-close" class="pixel-btn pixel-btn-sm pixel-btn-cream" type="button">
+            ✕ Close
+          </button>
+        </div>
+        <div class="guide-grid">
+          <div class="guide-box">
+            <h3>1. Build Your Village</h3>
+            <p>
+              Select a building from the construction menu and click any open green tile on the map.
+              Look for <strong>green highlight badges</strong> for adjacency bonuses (like placing Farms or Wells next to the River!).
+            </p>
+          </div>
+          <div class="guide-box">
+            <h3>2. Balance Six Core Metrics</h3>
+            <p>
+              Every villager eats <strong>Food</strong>, drinks <strong>Water</strong>, and uses <strong>Energy</strong>.
+              Keep <strong>Nature</strong> high and <strong>Pollution</strong> low so villager <strong>Happiness</strong> flourishes.
+            </p>
+          </div>
+          <div class="guide-box">
+            <h3>3. Advance Days</h3>
+            <p>
+              Click <strong>Next Day</strong> (or press <kbd>Space</kbd>) to collect production and apply consumption.
+              Preview your daily net rates on the dashboard before advancing!
+            </p>
+          </div>
+          <div class="guide-box">
+            <h3>4. Avoid Collapse</h3>
+            <p>
+              If Food or Water stays at <strong>0</strong>, Happiness collapses, or Pollution hits <strong>100</strong> for two days in a row,
+              the village fails. Use <strong>Demolish</strong> (<kbd>X</kbd>) to reclaim 50% of build costs if needed.
+            </p>
+          </div>
+        </div>
+        <div class="guide-shortcuts">
+          <span><strong>Shortcuts:</strong></span>
+          <span><kbd>1</kbd>–<kbd>7</kbd> Select Building</span>
+          <span><kbd>X</kbd> Demolish</span>
+          <span><kbd>Esc</kbd> Cancel / Pause</span>
+          <span><kbd>Space</kbd> Next Day</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== GAMEPLAY HUD & WORKSPACE ==================== -->
+    <main id="screen-game" class="game-layout hidden" aria-label="Eco Village Gameplay">
+      <!-- Top Resource Dashboard -->
+      <header class="top-dashboard pixel-panel" aria-label="Resource Dashboard">
+        <div class="dash-brand">
+          <div class="level-badge" id="hud-level-badge">LVL 1</div>
+          <div class="level-name-wrap">
+            <span class="level-title" id="hud-level-name">The Beginning</span>
+            <span class="day-counter" id="hud-day-counter">Day 1</span>
+          </div>
+        </div>
+
+        <div class="resource-strip" id="resource-strip">
+          <div class="res-pill" data-res="food" title="Food stock and net daily change">
+            <span class="res-icon" aria-hidden="true">🌾</span>
+            <div class="res-meta">
+              <span class="res-label">Food</span>
+              <span class="res-val"><strong id="val-food">0</strong> <small id="delta-food">+0</small></span>
+            </div>
+          </div>
+
+          <div class="res-pill" data-res="water" title="Water stock and net daily change">
+            <span class="res-icon" aria-hidden="true">💧</span>
+            <div class="res-meta">
+              <span class="res-label">Water</span>
+              <span class="res-val"><strong id="val-water">0</strong> <small id="delta-water">+0</small></span>
+            </div>
+          </div>
+
+          <div class="res-pill" data-res="energy" title="Energy stock and net daily change">
+            <span class="res-icon" aria-hidden="true">⚡</span>
+            <div class="res-meta">
+              <span class="res-label">Energy</span>
+              <span class="res-val"><strong id="val-energy">0</strong> <small id="delta-energy">+0</small></span>
+            </div>
+          </div>
+
+          <div class="res-pill" data-res="nature" title="Environmental health (0-100)">
+            <span class="res-icon" aria-hidden="true">🌿</span>
+            <div class="res-meta">
+              <span class="res-label">Nature</span>
+              <span class="res-val"><strong id="val-nature">0</strong><small id="delta-nature">/100</small></span>
+            </div>
+          </div>
+
+          <div class="res-pill" data-res="happiness" title="Villager happiness (0-100)">
+            <span class="res-icon" aria-hidden="true">😊</span>
+            <div class="res-meta">
+              <span class="res-label">Happy</span>
+              <span class="res-val"><strong id="val-happiness">0</strong><small id="delta-happiness">/100</small></span>
+            </div>
+          </div>
+
+          <div class="res-pill" data-res="pollution" title="Pollution level (0-100, keep low)">
+            <span class="res-icon" aria-hidden="true">💨</span>
+            <div class="res-meta">
+              <span class="res-label">Pollution</span>
+              <span class="res-val"><strong id="val-pollution">0</strong><small id="delta-pollution">+0</small></span>
+            </div>
+          </div>
+
+          <div class="res-pill res-pill-pop" data-res="villagers" title="Current villagers / housing capacity">
+            <span class="res-icon" aria-hidden="true">🏡</span>
+            <div class="res-meta">
+              <span class="res-label">Villagers</span>
+              <span class="res-val"><strong id="val-villagers">0</strong><small id="val-capacity">/8</small></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="dash-controls">
+          <button id="btn-game-help" class="pixel-btn pixel-btn-sm pixel-btn-cream" type="button" title="How to Play">
+            ?
+          </button>
+          <button id="btn-game-sound" class="pixel-btn pixel-btn-sm pixel-btn-cream" type="button" title="Toggle Sound">
+            🔊
+          </button>
+          <button id="btn-pause" class="pixel-btn pixel-btn-sm pixel-btn-secondary" type="button">
+            ⏸ Pause
+          </button>
+          <button id="btn-next-day" class="pixel-btn pixel-btn-primary" type="button">
+            ☀ Next Day
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Content Split: Left/Center Map + Right Sidebar -->
+      <div class="workspace-grid">
+        <!-- Map Viewport -->
+        <section class="map-stage pixel-panel" aria-label="Village Map">
+          <div class="map-toolbar">
+            <div id="status-banner" class="status-banner status-healthy">
+              <span class="status-dot"></span>
+              <span id="status-banner-text">Village is balanced and sustainable.</span>
+            </div>
+            <div class="tool-active-pill" id="active-tool-pill">
+              <span>Tool:</span>
+              <strong id="active-tool-name">Inspect Tile</strong>
+              <button id="btn-clear-tool" class="clear-tool-btn hidden" type="button" title="Clear selection (Esc)">✕</button>
+            </div>
+          </div>
+
+          <div class="canvas-wrapper" id="canvas-wrapper">
+            <canvas id="village-canvas"></canvas>
+            <div id="hover-tooltip" class="hover-tooltip hidden" role="status"></div>
+          </div>
+
+          <div class="map-footer-bar">
+            <div id="daily-log" class="daily-log">
+              Welcome! Select a building on the right or click any tile to inspect.
+            </div>
+          </div>
+        </section>
+
+        <!-- Right Sidebar: Objectives + Inspector + Construction -->
+        <aside class="side-panel" aria-label="Objectives and Construction">
+          <!-- Objectives Card -->
+          <section class="pixel-panel side-card objectives-card">
+            <div class="card-head">
+              <h2>🎯 Objectives</h2>
+              <span id="obj-summary-badge" class="mini-badge">0/3</span>
+            </div>
+            <ul id="objectives-list" class="objectives-list"></ul>
+          </section>
+
+          <!-- Selected Tile / Building Inspector -->
+          <section class="pixel-panel side-card inspector-card">
+            <div class="card-head">
+              <h2>🔍 Tile Info</h2>
+              <button id="btn-demolish-selected" class="pixel-btn pixel-btn-xs pixel-btn-danger hidden" type="button">
+                Demolish (+50%)
+              </button>
+            </div>
+            <div id="inspector-body" class="inspector-body">
+              <p class="inspector-placeholder">
+                Click or hover any tile on the map to inspect terrain, bonuses, or building output.
+              </p>
+            </div>
+          </section>
+
+          <!-- Building Selection Panel -->
+          <section class="pixel-panel side-card build-card">
+            <div class="card-head">
+              <h2>🛠 Construction</h2>
+              <button id="btn-tool-demolish" class="pixel-btn pixel-btn-xs pixel-btn-cream" type="button" title="Demolish mode (X)">
+                🪓 Demolish
+              </button>
+            </div>
+            <div id="building-menu" class="building-grid"></div>
+          </section>
+        </aside>
+      </div>
+    </main>
+
+    <!-- ==================== PAUSE MODAL ==================== -->
+    <section id="screen-pause" class="screen-overlay" aria-label="Game Paused">
+      <div class="modal-card pixel-panel modal-narrow">
+        <p class="modal-kicker">SIMULATION PAUSED</p>
+        <h2 class="modal-title">Take a Breath</h2>
+        <p class="modal-desc" id="pause-level-desc">
+          Your village rests peacefully under the afternoon clouds.
+        </p>
+        <div class="modal-stack-actions">
+          <button id="btn-resume" class="pixel-btn pixel-btn-primary btn-lg" type="button">▶ Resume Game</button>
+          <button id="btn-pause-restart" class="pixel-btn pixel-btn-secondary" type="button">↻ Restart Level</button>
+          <button id="btn-pause-levels" class="pixel-btn pixel-btn-cream" type="button">🗺 Level Select</button>
+          <button id="btn-pause-menu" class="pixel-btn pixel-btn-cream" type="button">🏠 Main Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== WIN MODAL ==================== -->
+    <section id="screen-win" class="screen-overlay" aria-label="Level Complete">
+      <div class="modal-card pixel-panel modal-narrow">
+        <p class="modal-kicker win-kicker">SUSTAINABLE VICTORY</p>
+        <h2 class="modal-title" id="win-title">Level Complete!</h2>
+        <p class="modal-desc" id="win-desc">
+          Your community thrives in harmony with nature.
+        </p>
+        <div id="win-stats" class="outcome-stats"></div>
+        <div class="modal-stack-actions">
+          <button id="btn-next-level" class="pixel-btn pixel-btn-primary btn-lg" type="button">★ Next Level</button>
+          <button id="btn-win-replay" class="pixel-btn pixel-btn-secondary" type="button">↻ Replay Level</button>
+          <button id="btn-win-levels" class="pixel-btn pixel-btn-cream" type="button">🗺 Level Select</button>
+          <button id="btn-win-menu" class="pixel-btn pixel-btn-cream" type="button">🏠 Main Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== GAME OVER MODAL ==================== -->
+    <section id="screen-gameover" class="screen-overlay" aria-label="Game Over">
+      <div class="modal-card pixel-panel modal-narrow">
+        <p class="modal-kicker danger-kicker">VILLAGE COLLAPSE</p>
+        <h2 class="modal-title">Sustainability Lost</h2>
+        <p class="modal-desc danger-reason" id="gameover-reason">
+          Essential resources ran critically low for too long.
+        </p>
+        <div id="gameover-stats" class="outcome-stats"></div>
+        <div class="modal-stack-actions">
+          <button id="btn-gameover-restart" class="pixel-btn pixel-btn-primary btn-lg" type="button">↻ Try Again</button>
+          <button id="btn-gameover-levels" class="pixel-btn pixel-btn-cream" type="button">🗺 Level Select</button>
+          <button id="btn-gameover-menu" class="pixel-btn pixel-btn-cream" type="button">🏠 Main Menu</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Scripts loaded in dependency order (works cleanly over file:// without module CORS) -->
+  <script src="js/config.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/pixelArt.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/simulation.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

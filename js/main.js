@@ -1,0 +1,384 @@
+/* =========================================================
+   ECO VILLAGE — Main Entry Point, Loop & Input Controller
+   ========================================================= */
+(function (global) {
+  "use strict";
+
+  var Eco = (global.EcoVillage = global.EcoVillage || {});
+
+  function $(id) {
+    return document.getElementById(id);
+  }
+
+  var App = {
+    canvas: null,
+    wrapper: null,
+    menuBgCanvas: null,
+    menuEmblemCanvas: null,
+    activeTool: "inspect", // "inspect" | "demolish" | buildingId
+    hoverTile: null,
+    selectedTile: null,
+    currentScreen: "menu",
+    guideReturnScreen: "menu",
+    levelsReturnScreen: "menu",
+    lastFrameTime: 0,
+
+    init: function () {
+      Eco.Simulation.loadProgress();
+      Eco.Renderer.init();
+      Eco.UI.init();
+
+      this.canvas = $("village-canvas");
+      this.wrapper = $("canvas-wrapper");
+      this.menuBgCanvas = $("menu-bg-canvas");
+      this.menuEmblemCanvas = $("menu-emblem-canvas");
+
+      this.canvas.width = Eco.GRID_COLS * Eco.TILE_PX;
+      this.canvas.height = Eco.GRID_ROWS * Eco.TILE_PX;
+
+      this._bindEvents();
+      Eco.UI.updateSoundButtons(Eco.Audio.enabled);
+      this._showScreen("menu");
+
+      this.lastFrameTime = performance.now();
+      requestAnimationFrame(this._loop.bind(this));
+    },
+
+    _showScreen: function (screenName) {
+      this.currentScreen = screenName;
+      Eco.UI.showOverlay(screenName);
+    },
+
+    startLevel: function (levelId) {
+      Eco.Simulation.startLevel(levelId);
+      this.activeTool = "inspect";
+      this.hoverTile = null;
+      this.selectedTile = null;
+      this._showScreen("game");
+      Eco.UI.refreshAll(this.activeTool, this.selectedTile);
+    },
+
+    setTool: function (tool) {
+      if (this.activeTool === tool && tool !== "inspect") {
+        this.activeTool = "inspect";
+      } else {
+        this.activeTool = tool;
+      }
+      Eco.UI.updateToolUI(this.activeTool);
+      Eco.Audio.playClick();
+    },
+
+    _bindEvents: function () {
+      var self = this;
+
+      // Main Menu
+      $("btn-start-game").addEventListener("click", function () {
+        Eco.Audio.playClick();
+        self.startLevel(1);
+      });
+
+      $("btn-open-levels").addEventListener("click", function () {
+        Eco.Audio.playClick();
+        self.levelsReturnScreen = "menu";
+        self._showScreen("levels");
+      });
+
+      $("btn-open-guide").addEventListener("click", function () {
+        Eco.Audio.playClick();
+        self.guideReturnScreen = "menu";
+        self._showScreen("guide");
+      });
+
+      $("btn-levels-back").addEventListener("click", function () {
+        Eco.Audio.playClick();
+        self._showScreen(self.levelsReturnScreen);
+      });
+
+      $("btn-guide-close").addEventListener("click", function () {
+        Eco.Audio.playClick();
+        if (self.guideReturnScreen === "game" && Eco.Simulation.state) {
+          Eco.Simulation.state.status = "playing";
+        }
+        self._showScreen(self.guideReturnScreen);
+      });
+
+      // Level select cards delegation
+      $("level-cards-container").addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-play-level]");
+        if (!btn) return;
+        var lvlId = parseInt(btn.getAttribute("data-play-level"), 10);
+        Eco.Audio.playClick();
+        self.startLevel(lvlId);
+      });
+
+      // Sound toggles
+      function onToggleSound() {
+        var enabled = Eco.Audio.toggle();
+        Eco.UI.updateSoundButtons(enabled);
+      }
+      $("btn-menu-sound").addEventListener("click", onToggleSound);
+      $("btn-game-sound").addEventListener("click", onToggleSound);
+
+      // Gameplay HUD buttons
+      $("btn-game-help").addEventListener("click", function () {
+        Eco.Audio.playClick();
+        if (Eco.Simulation.state) Eco.Simulation.state.status = "paused";
+        self.guideReturnScreen = "game";
+        self._showScreen("guide");
+      });
+
+      $("btn-pause").addEventListener("click", function () {
+        if (!Eco.Simulation.state || Eco.Simulation.state.status !== "playing") return;
+        Eco.Audio.playClick();
+        Eco.Simulation.state.status = "paused";
+        self._showScreen("pause");
+      });
+
+      $("btn-next-day").addEventListener("click", function () {
+        self.handleNextDay();
+      });
+
+      $("btn-clear-tool").addEventListener("click", function () {
+        self.setTool("inspect");
+      });
+
+      $("btn-tool-demolish").addEventListener("click", function () {
+        self.setTool("demolish");
+      });
+
+      $("btn-demolish-selected").addEventListener("click", function () {
+        if (!self.selectedTile) return;
+        var res = Eco.Simulation.demolishAt(self.selectedTile.col, self.selectedTile.row);
+        if (res.ok) {
+          Eco.Audio.playDemolish();
+        } else {
+          Eco.Audio.playError();
+        }
+        Eco.UI.refreshAll(self.activeTool, self.selectedTile);
+      });
+
+      // Building menu selection
+      $("building-menu").addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-building]");
+        if (!btn) return;
+        var bId = btn.getAttribute("data-building");
+        self.setTool(bId);
+      });
+
+      // Pause Modal buttons
+      $("btn-resume").addEventListener("click", function () {
+        Eco.Audio.playClick();
+        if (Eco.Simulation.state) Eco.Simulation.state.status = "playing";
+        self._showScreen("game");
+      });
+
+      $("btn-pause-restart").addEventListener("click", function () {
+        Eco.Audio.playClick();
+        self.startLevel(Eco.Simulation.levelCfg.id);
+      });
+
+      $("btn-pause-levels").addEventListener("click", function () {
+        Eco.Audio.playClick();
+        self.levelsReturnScreen = "pause";
+        self._showScreen("levels");
+      });
+
+      $("btn-pause-menu").addEventListener("click", function () {
+        Eco.Audio.playClick();
+        self._showScreen("menu");
+      });
+
+      // Win Modal buttons
+      $("btn-next-level").addEventListener("click", function () {
+        Eco.Audio.playClick();
+        var nextId = Math.min(Eco.LEVELS.length, Eco.Simulation.levelCfg.id + 1);
+        self.startLevel(nextId);
+      });
+
+      $("btn-win-replay").addEventListener("click", function () {
+        Eco.Audio.playClick();
+        self.startLevel(Eco.Simulation.levelCfg.id);
+      });
+
+      $("btn-win-levels").addEventListener("click", function () {
+        Eco.Audio.playClick();
+        self.levelsReturnScreen = "menu";
+        self._showScreen("levels");
+      });
+
+      $("btn-win-menu").addEventListener("click", function () {
+        Eco.Audio.playClick();
+        self._showScreen("menu");
+      });
+
+      // Game Over Modal buttons
+      $("btn-gameover-restart").addEventListener("click", function () {
+        Eco.Audio.playClick();
+        self.startLevel(Eco.Simulation.levelCfg.id);
+      });
+
+      $("btn-gameover-levels").addEventListener("click", function () {
+        Eco.Audio.playClick();
+        self.levelsReturnScreen = "menu";
+        self._showScreen("levels");
+      });
+
+      $("btn-gameover-menu").addEventListener("click", function () {
+        Eco.Audio.playClick();
+        self._showScreen("menu");
+      });
+
+      // Canvas interactions
+      this.canvas.addEventListener("mousemove", function (e) {
+        var coords = self._eventToTile(e);
+        self.hoverTile = coords;
+        var rect = self.wrapper.getBoundingClientRect();
+        Eco.UI.updateHoverTooltip(coords, e.clientX, e.clientY, rect, self.activeTool);
+      });
+
+      this.canvas.addEventListener("mouseleave", function () {
+        self.hoverTile = null;
+        Eco.UI.updateHoverTooltip(null);
+      });
+
+      this.canvas.addEventListener("click", function (e) {
+        var coords = self._eventToTile(e);
+        if (!coords) return;
+        self.handleCanvasClick(coords.col, coords.row);
+      });
+
+      this.canvas.addEventListener("contextmenu", function (e) {
+        e.preventDefault();
+        if (self.activeTool !== "inspect") {
+          self.setTool("inspect");
+        }
+      });
+
+      // Keyboard shortcuts
+      global.addEventListener("keydown", function (e) {
+        if (self.currentScreen !== "game") {
+          if (e.key === "Escape" && self.currentScreen === "pause") {
+            $("btn-resume").click();
+          }
+          return;
+        }
+        if (!Eco.Simulation.state || Eco.Simulation.state.status !== "playing") return;
+
+        if (e.key >= "1" && e.key <= "7") {
+          var idx = parseInt(e.key, 10) - 1;
+          var bId = Eco.BUILDING_ORDER[idx];
+          if (bId) self.setTool(bId);
+        } else if (e.key === "x" || e.key === "X") {
+          self.setTool("demolish");
+        } else if (e.key === "Escape") {
+          if (self.activeTool !== "inspect") {
+            self.setTool("inspect");
+          } else {
+            $("btn-pause").click();
+          }
+        } else if (e.key === " " || e.key === "Enter") {
+          e.preventDefault();
+          self.handleNextDay();
+        }
+      });
+    },
+
+    _eventToTile: function (e) {
+      var rect = this.canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return null;
+      var scaleX = this.canvas.width / rect.width;
+      var scaleY = this.canvas.height / rect.height;
+      var cx = (e.clientX - rect.left) * scaleX;
+      var cy = (e.clientY - rect.top) * scaleY;
+      var col = Math.floor(cx / Eco.TILE_PX);
+      var row = Math.floor(cy / Eco.TILE_PX);
+      if (!Eco.Map.inBounds(col, row)) return null;
+      return { col: col, row: row };
+    },
+
+    handleCanvasClick: function (col, row) {
+      var st = Eco.Simulation.state;
+      if (!st || st.status !== "playing") return;
+
+      this.selectedTile = { col: col, row: row };
+
+      if (this.activeTool && Eco.BUILDINGS[this.activeTool]) {
+        var res = Eco.Simulation.placeBuilding(col, row, this.activeTool);
+        if (res.ok) {
+          Eco.Audio.playBuild();
+          Eco.UI.refreshAll(this.activeTool, this.selectedTile);
+          if (st.status === "won") {
+            Eco.Audio.playWin();
+            Eco.UI.showVictory();
+            this.currentScreen = "win";
+          }
+        } else {
+          Eco.Audio.playError();
+          st.lastLog = res.reason;
+          Eco.Renderer.addFloatingText(col, row, "!", "#ff9c94");
+          Eco.UI.refreshAll(this.activeTool, this.selectedTile);
+        }
+      } else if (this.activeTool === "demolish") {
+        var dRes = Eco.Simulation.demolishAt(col, row);
+        if (dRes.ok) {
+          Eco.Audio.playDemolish();
+        } else {
+          Eco.Audio.playError();
+          st.lastLog = dRes.reason;
+        }
+        Eco.UI.refreshAll(this.activeTool, this.selectedTile);
+      } else {
+        Eco.Audio.playClick();
+        Eco.UI.renderInspector(this.selectedTile);
+      }
+    },
+
+    handleNextDay: function () {
+      var st = Eco.Simulation.state;
+      if (!st || st.status !== "playing") return;
+
+      var result = Eco.Simulation.advanceDay();
+      Eco.UI.refreshAll(this.activeTool, this.selectedTile);
+
+      if (!result) return;
+      if (result.outcome === "won") {
+        Eco.Audio.playWin();
+        Eco.UI.showVictory();
+        this.currentScreen = "win";
+      } else if (result.outcome === "lost") {
+        Eco.Audio.playGameOver();
+        Eco.UI.showGameOver(result.reason);
+        this.currentScreen = "gameover";
+      } else {
+        Eco.Audio.playNextDay();
+      }
+    },
+
+    _loop: function (now) {
+      var dt = Math.min(0.1, (now - this.lastFrameTime) / 1000);
+      this.lastFrameTime = now;
+      var timeSec = now / 1000;
+
+      if (this.currentScreen === "menu") {
+        Eco.Renderer.renderMenuDecor(this.menuBgCanvas, this.menuEmblemCanvas, timeSec);
+      } else if (Eco.Simulation.state && !Eco.UI.els.screenGame.classList.contains("hidden")) {
+        var animDt = Eco.Simulation.state.status === "playing" ? dt : 0;
+        Eco.Renderer.renderWorld(
+          this.canvas,
+          animDt,
+          timeSec,
+          Eco.Simulation.state,
+          this.hoverTile,
+          this.selectedTile,
+          this.activeTool
+        );
+      }
+
+      requestAnimationFrame(this._loop.bind(this));
+    }
+  };
+
+  document.addEventListener("DOMContentLoaded", function () {
+    App.init();
+  });
+})(window);

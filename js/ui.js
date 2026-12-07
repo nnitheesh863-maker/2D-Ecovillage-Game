@@ -1,0 +1,441 @@
+/* =========================================================
+   ECO VILLAGE — DOM UI Controller
+   ========================================================= */
+(function (global) {
+  "use strict";
+
+  var Eco = (global.EcoVillage = global.EcoVillage || {});
+
+  function $(id) {
+    return document.getElementById(id);
+  }
+
+  Eco.UI = {
+    els: {},
+    buildButtons: {},
+
+    init: function () {
+      this.els = {
+        screenMenu: $("screen-menu"),
+        screenLevels: $("screen-levels"),
+        screenGuide: $("screen-guide"),
+        screenGame: $("screen-game"),
+        screenPause: $("screen-pause"),
+        screenWin: $("screen-win"),
+        screenGameOver: $("screen-gameover"),
+
+        levelCards: $("level-cards-container"),
+        buildingMenu: $("building-menu"),
+        objectivesList: $("objectives-list"),
+        objSummaryBadge: $("obj-summary-badge"),
+        inspectorBody: $("inspector-body"),
+        btnDemolishSelected: $("btn-demolish-selected"),
+        btnToolDemolish: $("btn-tool-demolish"),
+
+        hudLevelBadge: $("hud-level-badge"),
+        hudLevelName: $("hud-level-name"),
+        hudDayCounter: $("hud-day-counter"),
+
+        valFood: $("val-food"),
+        deltaFood: $("delta-food"),
+        valWater: $("val-water"),
+        deltaWater: $("delta-water"),
+        valEnergy: $("val-energy"),
+        deltaEnergy: $("delta-energy"),
+        valNature: $("val-nature"),
+        deltaNature: $("delta-nature"),
+        valHappiness: $("val-happiness"),
+        deltaHappiness: $("delta-happiness"),
+        valPollution: $("val-pollution"),
+        deltaPollution: $("delta-pollution"),
+        valVillagers: $("val-villagers"),
+        valCapacity: $("val-capacity"),
+
+        statusBanner: $("status-banner"),
+        statusBannerText: $("status-banner-text"),
+        activeToolName: $("active-tool-name"),
+        btnClearTool: $("btn-clear-tool"),
+        dailyLog: $("daily-log"),
+        hoverTooltip: $("hover-tooltip"),
+
+        winTitle: $("win-title"),
+        winDesc: $("win-desc"),
+        winStats: $("win-stats"),
+        btnNextLevel: $("btn-next-level"),
+
+        gameOverReason: $("gameover-reason"),
+        gameOverStats: $("gameover-stats"),
+
+        btnMenuSound: $("btn-menu-sound"),
+        btnGameSound: $("btn-game-sound")
+      };
+
+      this.renderBuildingMenu();
+    },
+
+    showOverlay: function (name) {
+      var overlays = ["screenMenu", "screenLevels", "screenGuide", "screenPause", "screenWin", "screenGameOver"];
+      for (var i = 0; i < overlays.length; i++) {
+        this.els[overlays[i]].classList.remove("active");
+      }
+
+      if (name === "menu") {
+        this.els.screenGame.classList.add("hidden");
+        this.els.screenMenu.classList.add("active");
+      } else if (name === "levels") {
+        this.renderLevelSelect();
+        this.els.screenLevels.classList.add("active");
+      } else if (name === "guide") {
+        this.els.screenGuide.classList.add("active");
+      } else if (name === "game") {
+        this.els.screenGame.classList.remove("hidden");
+      } else if (name === "pause") {
+        this.els.screenGame.classList.remove("hidden");
+        this.els.screenPause.classList.add("active");
+      } else if (name === "win") {
+        this.els.screenGame.classList.remove("hidden");
+        this.els.screenWin.classList.add("active");
+      } else if (name === "gameover") {
+        this.els.screenGame.classList.remove("hidden");
+        this.els.screenGameOver.classList.add("active");
+      }
+    },
+
+    updateSoundButtons: function (enabled) {
+      this.els.btnMenuSound.textContent = enabled ? "🔊 Sound: ON" : "🔇 Sound: OFF";
+      this.els.btnGameSound.textContent = enabled ? "🔊" : "🔇";
+    },
+
+    renderLevelSelect: function () {
+      var container = this.els.levelCards;
+      container.innerHTML = "";
+      var completed = Eco.Simulation.completedLevels || {};
+
+      for (var i = 0; i < Eco.LEVELS.length; i++) {
+        var lvl = Eco.LEVELS[i];
+        var card = document.createElement("div");
+        card.className = "level-card";
+
+        var goalsHtml = "";
+        for (var j = 0; j < lvl.objectives.length; j++) {
+          goalsHtml += "<li>" + lvl.objectives[j].label + "</li>";
+        }
+
+        var doneBadge = completed[lvl.id]
+          ? '<span class="level-status-pill">★ Completed</span>'
+          : '<span class="level-status-pill" style="color:#8d6751;">Ready to Play</span>';
+
+        card.innerHTML =
+          '<div class="level-card-top">' +
+            '<span class="level-num-tag">LEVEL ' + lvl.id + "</span>" +
+            '<span class="level-diff-tag">' + lvl.difficulty + "</span>" +
+          "</div>" +
+          "<h3>" + lvl.name + "</h3>" +
+          "<p>" + lvl.subtitle + "</p>" +
+          '<ul class="level-goal-preview">' + goalsHtml + "</ul>" +
+          '<div class="level-card-top">' +
+            doneBadge +
+            '<button class="pixel-btn pixel-btn-primary pixel-btn-sm" data-play-level="' + lvl.id + '" type="button">Play Level</button>' +
+          "</div>";
+
+        container.appendChild(card);
+      }
+    },
+
+    renderBuildingMenu: function () {
+      var grid = this.els.buildingMenu;
+      grid.innerHTML = "";
+      this.buildButtons = {};
+
+      for (var i = 0; i < Eco.BUILDING_ORDER.length; i++) {
+        var id = Eco.BUILDING_ORDER[i];
+        var b = Eco.BUILDINGS[id];
+
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "build-btn";
+        btn.dataset.building = id;
+        btn.title = b.desc;
+
+        var costParts = [];
+        if (b.cost.food) costParts.push("🌾" + b.cost.food);
+        if (b.cost.water) costParts.push("💧" + b.cost.water);
+        if (b.cost.energy) costParts.push("⚡" + b.cost.energy);
+
+        btn.innerHTML =
+          '<div class="build-btn-head">' +
+            '<canvas width="32" height="32"></canvas>' +
+            "<div>" +
+              '<div class="build-name">' + b.shortName + "</div>" +
+              '<div class="build-key">Key [' + b.hotkey + "]</div>" +
+            "</div>" +
+          "</div>" +
+          '<div class="build-cost">Cost: ' + costParts.join(" ") + "</div>" +
+          '<div class="build-effect">' + b.effectSummary + "</div>";
+
+        var iconCanvas = btn.querySelector("canvas");
+        Eco.Renderer.drawBuildingIcon(iconCanvas, id);
+
+        grid.appendChild(btn);
+        this.buildButtons[id] = btn;
+      }
+    },
+
+    refreshAll: function (activeTool, selectedTile) {
+      var st = Eco.Simulation.state;
+      var cfg = Eco.Simulation.levelCfg;
+      if (!st || !cfg) return;
+
+      this.els.hudLevelBadge.textContent = "LVL " + cfg.id;
+      this.els.hudLevelName.textContent = cfg.name;
+      this.els.hudDayCounter.textContent = "Day " + st.day;
+
+      var bd = Eco.Simulation.getDailyBreakdown();
+
+      this._setResource("food", st.food, bd.net.food, st.food <= 12, st.food === 0);
+      this._setResource("water", st.water, bd.net.water, st.water <= 12, st.water === 0);
+      this._setResource("energy", st.energy, bd.net.energy, st.energy <= 6, st.energy === 0);
+
+      this.els.valNature.textContent = st.nature;
+      this._setPillState("nature", st.nature <= 35, st.nature <= 15);
+      this.els.deltaNature.textContent = (bd.net.nature >= 0 ? "+" : "") + bd.net.nature + "/d";
+      this.els.deltaNature.className = bd.net.nature >= 0 ? "pos" : "neg";
+
+      this.els.valHappiness.textContent = st.happiness;
+      this._setPillState("happiness", st.happiness <= 40, st.happiness <= 15);
+
+      this.els.valPollution.textContent = st.pollution;
+      this._setPillState("pollution", st.pollution >= 65, st.pollution >= 90);
+      this.els.deltaPollution.textContent = (bd.net.pollution >= 0 ? "+" : "") + bd.net.pollution + "/d";
+      this.els.deltaPollution.className = bd.net.pollution <= 0 ? "pos" : "neg";
+
+      this.els.valVillagers.textContent = st.villagers;
+      this.els.valCapacity.textContent = "/" + st.capacity;
+
+      // Health / Warning Banner
+      var health = Eco.Simulation.getHealthStatus();
+      this.els.statusBanner.className = "status-banner status-" + health.level;
+      this.els.statusBannerText.textContent = health.text;
+
+      // Daily log
+      this.els.dailyLog.textContent = st.lastLog;
+
+      // Active tool indicator & build affordability
+      this.updateToolUI(activeTool);
+      this.updateBuildAffordability();
+      this.renderObjectives();
+      this.renderInspector(selectedTile);
+    },
+
+    _setResource: function (key, value, delta, warn, crit) {
+      var capKey = key.charAt(0).toUpperCase() + key.slice(1);
+      this.els["val" + capKey].textContent = value;
+      var dEl = this.els["delta" + capKey];
+      dEl.textContent = (delta >= 0 ? "+" : "") + delta + "/d";
+      dEl.className = delta >= 0 ? "pos" : "neg";
+      this._setPillState(key, warn, crit);
+    },
+
+    _setPillState: function (resKey, warn, crit) {
+      var pill = document.querySelector('.res-pill[data-res="' + resKey + '"]');
+      if (!pill) return;
+      pill.classList.remove("state-warn", "state-crit");
+      if (crit) pill.classList.add("state-crit");
+      else if (warn) pill.classList.add("state-warn");
+    },
+
+    updateToolUI: function (activeTool) {
+      for (var id in this.buildButtons) {
+        if (this.buildButtons.hasOwnProperty(id)) {
+          this.buildButtons[id].classList.toggle("selected", activeTool === id);
+        }
+      }
+      this.els.btnToolDemolish.classList.toggle("btn-active-demolish", activeTool === "demolish");
+
+      if (activeTool && Eco.BUILDINGS[activeTool]) {
+        this.els.activeToolName.textContent = "Build " + Eco.BUILDINGS[activeTool].shortName;
+        this.els.btnClearTool.classList.remove("hidden");
+      } else if (activeTool === "demolish") {
+        this.els.activeToolName.textContent = "Demolish";
+        this.els.btnClearTool.classList.remove("hidden");
+      } else {
+        this.els.activeToolName.textContent = "Inspect Tile";
+        this.els.btnClearTool.classList.add("hidden");
+      }
+    },
+
+    updateBuildAffordability: function () {
+      for (var id in this.buildButtons) {
+        if (this.buildButtons.hasOwnProperty(id)) {
+          var can = Eco.Simulation.canAfford(Eco.BUILDINGS[id].cost);
+          this.buildButtons[id].classList.toggle("unaffordable", !can);
+        }
+      }
+    },
+
+    renderObjectives: function () {
+      var objs = Eco.Simulation.evaluateObjectives();
+      var list = this.els.objectivesList;
+      list.innerHTML = "";
+      var doneCount = 0;
+
+      for (var i = 0; i < objs.length; i++) {
+        var o = objs[i];
+        if (o.done) doneCount++;
+        var pct = Math.max(0, Math.min(100, Math.round((o.current / Math.max(1, o.target)) * 100)));
+
+        var li = document.createElement("li");
+        li.className = "obj-item" + (o.done ? " done" : "");
+        li.innerHTML =
+          '<div class="obj-top">' +
+            "<span>" + (o.done ? "✅ " : "⬜ ") + o.label + "</span>" +
+            "<span>" + o.current + "/" + o.target + "</span>" +
+          "</div>" +
+          '<div class="obj-progress-track">' +
+            '<div class="obj-progress-fill" style="width:' + pct + '%"></div>' +
+          "</div>";
+        list.appendChild(li);
+      }
+      this.els.objSummaryBadge.textContent = doneCount + "/" + objs.length;
+    },
+
+    renderInspector: function (selectedTile) {
+      var body = this.els.inspectorBody;
+      var demBtn = this.els.btnDemolishSelected;
+
+      if (!selectedTile) {
+        demBtn.classList.add("hidden");
+        body.innerHTML =
+          '<p class="inspector-placeholder">' +
+          "Click any map tile to inspect terrain, adjacency bonuses, or building output." +
+          "</p>";
+        return;
+      }
+
+      var tile = Eco.Map.getTile(selectedTile.col, selectedTile.row);
+      if (!tile) return;
+
+      if (tile.building) {
+        var b = Eco.BUILDINGS[tile.building.type];
+        var adj = Eco.Map.getAdjacencyBonus(tile.col, tile.row, tile.building.type);
+        demBtn.classList.remove("hidden");
+
+        var tagsHtml = '<span class="insp-tag">' + b.effectSummary + "</span>";
+        for (var i = 0; i < adj.labels.length; i++) {
+          tagsHtml += '<span class="insp-tag bonus">★ ' + adj.labels[i] + "</span>";
+        }
+
+        body.innerHTML =
+          '<div class="insp-header">' +
+            '<div class="insp-icon-box"><canvas id="insp-canvas" width="32" height="32"></canvas></div>' +
+            "<div>" +
+              '<div class="insp-title">' + b.name + "</div>" +
+              '<div class="insp-sub">Tile (' + (tile.col + 1) + ", " + (tile.row + 1) + ") • Built Day " + tile.builtDay + "</div>" +
+            "</div>" +
+          "</div>" +
+          "<div>" + b.desc + "</div>" +
+          '<div class="insp-tags">' + tagsHtml + "</div>";
+
+        Eco.Renderer.drawBuildingIcon($("insp-canvas"), b.id);
+      } else {
+        demBtn.classList.add("hidden");
+        var tInfo = Eco.TERRAIN_INFO[tile.terrain];
+        body.innerHTML =
+          '<div class="insp-header">' +
+            '<div class="insp-icon-box"><canvas id="insp-canvas" width="32" height="32"></canvas></div>' +
+            "<div>" +
+              '<div class="insp-title">' + tInfo.name + "</div>" +
+              '<div class="insp-sub">Tile (' + (tile.col + 1) + ", " + (tile.row + 1) + ") • " + (tInfo.buildable ? "Buildable" : "Protected") + "</div>" +
+            "</div>" +
+          "</div>" +
+          "<div>" + tInfo.desc + "</div>";
+
+        Eco.Renderer.drawTerrainIcon($("insp-canvas"), tile.terrain);
+      }
+    },
+
+    updateHoverTooltip: function (hoverTile, clientX, clientY, wrapperRect, activeTool) {
+      var tt = this.els.hoverTooltip;
+      if (!hoverTile || !Eco.Map.inBounds(hoverTile.col, hoverTile.row)) {
+        tt.classList.add("hidden");
+        return;
+      }
+
+      var tile = Eco.Map.getTile(hoverTile.col, hoverTile.row);
+      var html = "";
+
+      if (activeTool && Eco.BUILDINGS[activeTool]) {
+        var b = Eco.BUILDINGS[activeTool];
+        var canBuild = Eco.Map.canBuildAt(tile.col, tile.row);
+        var affordable = Eco.Simulation.canAfford(b.cost);
+        html = "<strong>" + b.name + "</strong><br/>";
+        if (!canBuild) {
+          html += '<span class="tt-bad">Cannot build on ' + Eco.TERRAIN_INFO[tile.terrain].name + (tile.building ? " (Occupied)" : "") + "</span>";
+        } else if (!affordable) {
+          html += '<span class="tt-bad">Insufficient resources</span>';
+        } else {
+          var adj = Eco.Map.getAdjacencyBonus(tile.col, tile.row, activeTool);
+          html += "Click to build (" + b.effectSummary + ")";
+          if (adj.labels.length > 0) {
+            html += '<br/><span class="tt-bonus">★ ' + adj.labels.join(", ") + "</span>";
+          }
+        }
+      } else if (activeTool === "demolish") {
+        if (tile.building) {
+          html = "<strong>Demolish " + Eco.BUILDINGS[tile.building.type].shortName + "</strong><br/>Click to remove &amp; refund 50%";
+        } else {
+          html = "No building here";
+        }
+      } else {
+        if (tile.building) {
+          var bt = Eco.BUILDINGS[tile.building.type];
+          html = "<strong>" + bt.name + "</strong><br/>" + bt.effectSummary;
+        } else {
+          html = "<strong>" + Eco.TERRAIN_INFO[tile.terrain].name + "</strong>";
+        }
+      }
+
+      tt.innerHTML = html;
+      tt.classList.remove("hidden");
+
+      var left = clientX - wrapperRect.left + 14;
+      var top = clientY - wrapperRect.top + 14;
+      if (left + 210 > wrapperRect.width) left = Math.max(8, left - 220);
+      if (top + 75 > wrapperRect.height) top = Math.max(8, top - 80);
+
+      tt.style.left = left + "px";
+      tt.style.top = top + "px";
+    },
+
+    showVictory: function () {
+      var st = Eco.Simulation.state;
+      var cfg = Eco.Simulation.levelCfg;
+      this.els.winTitle.textContent = "Level " + cfg.id + " Complete!";
+      this.els.winDesc.textContent =
+        cfg.id === Eco.LEVELS.length
+          ? "Incredible! You transformed Eco Paradise into a beacon of sustainability!"
+          : "Wonderful stewardship! " + cfg.name + " is thriving in balance with nature.";
+
+      this.els.winStats.innerHTML =
+        '<div class="stat-chip">Days Taken<strong>' + st.day + "</strong></div>" +
+        '<div class="stat-chip">Villagers<strong>' + st.villagers + "</strong></div>" +
+        '<div class="stat-chip">Nature Score<strong>' + st.nature + "/100</strong></div>" +
+        '<div class="stat-chip">Pollution<strong>' + st.pollution + "/100</strong></div>";
+
+      var hasNext = cfg.id < Eco.LEVELS.length;
+      this.els.btnNextLevel.classList.toggle("hidden", !hasNext);
+      this.showOverlay("win");
+    },
+
+    showGameOver: function (reason) {
+      var st = Eco.Simulation.state;
+      this.els.gameOverReason.textContent = reason || "Essential village resources remained critically depleted.";
+      this.els.gameOverStats.innerHTML =
+        '<div class="stat-chip">Days Survived<strong>' + st.day + "</strong></div>" +
+        '<div class="stat-chip">Villagers<strong>' + st.villagers + "</strong></div>" +
+        '<div class="stat-chip">Food / Water<strong>' + st.food + " / " + st.water + "</strong></div>" +
+        '<div class="stat-chip">Pollution<strong>' + st.pollution + "/100</strong></div>";
+      this.showOverlay("gameover");
+    }
+  };
+})(window);
