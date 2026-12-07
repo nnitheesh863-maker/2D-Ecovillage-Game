@@ -22,7 +22,8 @@
       try {
         var raw = localStorage.getItem(PROGRESS_KEY);
         if (raw) {
-          this.completedLevels = JSON.parse(raw) || {};
+          var parsed = JSON.parse(raw);
+          this.completedLevels = (parsed && typeof parsed === "object") ? parsed : {};
         }
       } catch (e) {
         this.completedLevels = {};
