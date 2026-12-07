@@ -752,6 +752,10 @@
       ctx.beginPath();
       ctx.arc(0, 0, 4, 0, Math.PI * 2);
       fillStroke(ctx, "#f5ebd4", INK, 2);
+      ctx.fillStyle = "#c4b698";
+      ctx.beginPath();
+      ctx.arc(0, 0, 1.6, 0, Math.PI * 2);
+      ctx.fill();
       ctx.restore();
     },
 
