@@ -476,6 +476,13 @@
           }
         }
 
+        if (self.currentScreen === "loading" && (e.key === " " || e.key === "Enter" || e.key === "Escape")) {
+          e.preventDefault();
+          var skipEl = $("btn-loading-skip");
+          if (skipEl) skipEl.click();
+          return;
+        }
+
         if (self.currentScreen === "ecosystem" && (e.key === "e" || e.key === "E")) {
           $("btn-eco-close").click();
           return;
