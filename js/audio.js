@@ -44,7 +44,9 @@
     },
 
     setVolume: function (vol01) {
-      this.volume = Math.max(0, Math.min(1, Number(vol01)));
+      var parsed = Number(vol01);
+      if (isNaN(parsed)) parsed = 0.6;
+      this.volume = Math.max(0, Math.min(1, parsed));
       if (this.volume > 0 && !this.enabled) {
         this.enabled = true;
       }
