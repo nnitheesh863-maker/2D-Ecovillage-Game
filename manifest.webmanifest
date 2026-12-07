@@ -1,0 +1,16 @@
+{
+  "name": "Eco Village",
+  "short_name": "EcoVillage",
+  "description": "Cozy 2D sustainability simulation game.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#dcebd8",
+  "theme_color": "#65b26c",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
