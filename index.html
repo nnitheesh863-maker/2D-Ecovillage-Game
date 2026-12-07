@@ -14,8 +14,31 @@
 </head>
 <body>
   <div id="app" class="app-shell">
+    <!-- ==================== LOADING SCREEN OVERLAY ==================== -->
+    <section id="screen-loading" class="screen-overlay screen-loading active" aria-label="Loading Eco Village">
+      <div class="loading-backdrop-glow" aria-hidden="true"></div>
+      <div class="loading-card pixel-panel">
+        <div class="loading-scene-wrap">
+          <canvas id="loading-canvas" width="380" height="170" aria-hidden="true"></canvas>
+        </div>
+        <p class="menu-kicker">COZY SUSTAINABILITY SIMULATION</p>
+        <h1 class="loading-title">ECO VILLAGE</h1>
+        <p id="loading-status" class="loading-status">Sprouting valley meadows...</p>
+        <div class="loading-bar-wrap" role="progressbar" aria-label="Loading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div id="loading-progress-fill" class="loading-bar-fill"></div>
+        </div>
+        <div class="loading-meta-row">
+          <span id="loading-tip" class="loading-tip">Tip: Place Farms next to the River or Wells for +3 bonus Food!</span>
+          <span id="loading-pct" class="loading-pct">0%</span>
+        </div>
+        <button id="btn-loading-skip" class="pixel-btn pixel-btn-sm pixel-btn-cream loading-skip-btn" type="button">
+          Skip →
+        </button>
+      </div>
+    </section>
+
     <!-- ==================== MAIN MENU OVERLAY ==================== -->
-    <section id="screen-menu" class="screen-overlay screen-menu active" aria-label="Main Menu">
+    <section id="screen-menu" class="screen-overlay screen-menu" aria-label="Main Menu">
       <div class="menu-backdrop-art" aria-hidden="true">
         <canvas id="menu-bg-canvas" width="960" height="540"></canvas>
       </div>
