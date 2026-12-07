@@ -48,12 +48,16 @@
         deltaEnergy: $("delta-energy"),
         valNature: $("val-nature"),
         deltaNature: $("delta-nature"),
+        meterNature: $("meter-nature"),
         valHappiness: $("val-happiness"),
         deltaHappiness: $("delta-happiness"),
+        meterHappiness: $("meter-happiness"),
         valPollution: $("val-pollution"),
         deltaPollution: $("delta-pollution"),
+        meterPollution: $("meter-pollution"),
         valVillagers: $("val-villagers"),
         valCapacity: $("val-capacity"),
+        meterVillagers: $("meter-villagers"),
         housingFullBadge: $("housing-full-badge"),
 
         statusBanner: $("status-banner"),
@@ -221,20 +225,24 @@
       this._setResource("energy", st.energy, bd.net.energy, st.energy <= 6, st.energy === 0);
 
       this.els.valNature.textContent = st.nature;
+      this._setMeter(this.els.meterNature, st.nature, 100);
       this._setPillState("nature", st.nature <= 35, st.nature <= 15);
       this.els.deltaNature.textContent = (bd.net.nature >= 0 ? "+" : "") + bd.net.nature + "/d";
       this.els.deltaNature.className = bd.net.nature >= 0 ? "pos" : "neg";
 
       this.els.valHappiness.textContent = st.happiness;
+      this._setMeter(this.els.meterHappiness, st.happiness, 100);
       this._setPillState("happiness", st.happiness <= 40, st.happiness <= 15);
 
       this.els.valPollution.textContent = st.pollution;
+      this._setMeter(this.els.meterPollution, st.pollution, 100);
       this._setPillState("pollution", st.pollution >= 65, st.pollution >= 90);
       this.els.deltaPollution.textContent = (bd.net.pollution >= 0 ? "+" : "") + bd.net.pollution + "/d";
       this.els.deltaPollution.className = bd.net.pollution <= 0 ? "pos" : "neg";
 
       this.els.valVillagers.textContent = st.villagers;
       this.els.valCapacity.textContent = "/" + st.capacity;
+      this._setMeter(this.els.meterVillagers, st.villagers, st.capacity);
       var housingFull = st.villagers >= st.capacity;
       this.els.housingFullBadge.classList.toggle("hidden", !housingFull);
       this._setPillState("villagers", housingFull, false);
@@ -261,6 +269,17 @@
       dEl.textContent = (delta >= 0 ? "+" : "") + delta + "/d";
       dEl.className = delta >= 0 ? "pos" : "neg";
       this._setPillState(key, warn, crit);
+    },
+
+    _setMeter: function (meter, value, max) {
+      if (!meter) return;
+      var cap = Math.max(0, Number(max) || 0);
+      var current = Math.max(0, Number(value) || 0);
+      var pct = cap > 0 ? Math.min(100, (current / cap) * 100) : 0;
+      meter.style.width = pct + "%";
+      var track = meter.parentNode;
+      track.setAttribute("aria-valuemax", cap);
+      track.setAttribute("aria-valuenow", current);
     },
 
     _setPillState: function (resKey, warn, crit) {

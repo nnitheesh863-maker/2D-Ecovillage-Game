@@ -1154,9 +1154,19 @@
         var ectx = emblemCanvas.getContext("2d");
         ectx.imageSmoothingEnabled = true;
         ectx.clearRect(0, 0, 64, 64);
+        var badge = ectx.createLinearGradient(0, 0, 64, 64);
+        badge.addColorStop(0, "#a9d77c");
+        badge.addColorStop(1, "#478451");
+        ectx.fillStyle = badge;
+        ectx.beginPath();
+        ectx.arc(32, 32, 30, 0, Math.PI * 2);
+        ectx.fill();
+        ectx.strokeStyle = "#f4d98e";
+        ectx.lineWidth = 2;
+        ectx.stroke();
         if (this.sprites.tree && this.sprites.house) {
-          ectx.drawImage(this.sprites.tree, 0, 8, 36, 36);
-          ectx.drawImage(this.sprites.house, 20, 14, 40, 40);
+          ectx.drawImage(this.sprites.tree, 2, 12, 38, 42);
+          ectx.drawImage(this.sprites.house, 24, 19, 34, 34);
         }
         emblemCanvas.dataset.drawn = "1";
       }
@@ -1166,59 +1176,156 @@
         var w = bgCanvas.width;
         var h = bgCanvas.height;
 
-        // Warm sky gradient
-        var skyGrad = bctx.createLinearGradient(0, 0, 0, 150);
-        skyGrad.addColorStop(0, "#79c3eb");
-        skyGrad.addColorStop(1, "#d9f3fd");
+        bctx.clearRect(0, 0, w, h);
+        var skyGrad = bctx.createLinearGradient(0, 0, 0, h * 0.67);
+        skyGrad.addColorStop(0, "#71bce4");
+        skyGrad.addColorStop(0.62, "#c8e9ef");
+        skyGrad.addColorStop(1, "#f5e9bb");
         bctx.fillStyle = skyGrad;
-        bctx.fillRect(0, 0, w, 150);
+        bctx.fillRect(0, 0, w, h);
 
-        // Glowing cartoon sun
-        var sunGrad = bctx.createRadialGradient(74, 44, 6, 74, 44, 34);
-        sunGrad.addColorStop(0, "#fff8be");
-        sunGrad.addColorStop(0.5, "#ffe47a");
-        sunGrad.addColorStop(1, "rgba(255, 228, 122, 0)");
+        var sunGrad = bctx.createRadialGradient(w * 0.79, h * 0.2, 4, w * 0.79, h * 0.2, 56);
+        sunGrad.addColorStop(0, "rgba(255, 250, 203, 0.92)");
+        sunGrad.addColorStop(0.34, "rgba(255, 225, 133, 0.58)");
+        sunGrad.addColorStop(1, "rgba(255, 221, 130, 0)");
         bctx.fillStyle = sunGrad;
         bctx.beginPath();
-        bctx.arc(74, 44, 34, 0, Math.PI * 2);
+        bctx.arc(w * 0.79, h * 0.2, 56, 0, Math.PI * 2);
         bctx.fill();
 
-        // Fluffy cartoon clouds
-        var cx1 = ((timeSec * 11) % (w + 120)) - 60;
-        var cx2 = ((timeSec * 7 + 220) % (w + 120)) - 60;
-        drawCartoonCloud(bctx, cx1, 44, 62, 26, 0.92);
-        drawCartoonCloud(bctx, cx2, 72, 52, 22, 0.85);
+        var cx1 = ((timeSec * 5 + 60) % (w + 150)) - 75;
+        var cx2 = ((timeSec * 3.2 + 250) % (w + 180)) - 90;
+        drawCartoonCloud(bctx, cx1, 43, 82, 32, 0.68);
+        drawCartoonCloud(bctx, cx2, 79, 58, 24, 0.48);
 
-        // Smooth rolling hills
-        bctx.fillStyle = "#95c786";
+        // Distant ridges build a soft sense of depth behind the village.
+        bctx.fillStyle = "#9bbfa0";
         bctx.beginPath();
-        bctx.moveTo(0, 138);
-        bctx.quadraticCurveTo(w * 0.25, 106, w * 0.52, 132);
-        bctx.quadraticCurveTo(w * 0.78, 155, w, 120);
+        bctx.moveTo(0, h * 0.54);
+        bctx.quadraticCurveTo(w * 0.19, h * 0.32, w * 0.39, h * 0.51);
+        bctx.quadraticCurveTo(w * 0.6, h * 0.69, w * 0.81, h * 0.44);
+        bctx.quadraticCurveTo(w * 0.92, h * 0.34, w, h * 0.48);
         bctx.lineTo(w, h);
         bctx.lineTo(0, h);
         bctx.closePath();
         bctx.fill();
 
-        var hillGrad = bctx.createLinearGradient(0, 145, 0, h);
-        hillGrad.addColorStop(0, "#7eb86d");
-        hillGrad.addColorStop(1, "#5c9850");
+        var hillGrad = bctx.createLinearGradient(0, h * 0.46, 0, h);
+        hillGrad.addColorStop(0, "#8bc277");
+        hillGrad.addColorStop(0.52, "#72ad62");
+        hillGrad.addColorStop(1, "#578f50");
         bctx.fillStyle = hillGrad;
         bctx.beginPath();
-        bctx.moveTo(0, 156);
-        bctx.quadraticCurveTo(w * 0.35, 182, w * 0.65, 148);
-        bctx.quadraticCurveTo(w * 0.85, 132, w, 152);
+        bctx.moveTo(0, h * 0.59);
+        bctx.bezierCurveTo(w * 0.17, h * 0.48, w * 0.28, h * 0.64, w * 0.48, h * 0.58);
+        bctx.bezierCurveTo(w * 0.68, h * 0.5, w * 0.82, h * 0.53, w, h * 0.57);
         bctx.lineTo(w, h);
         bctx.lineTo(0, h);
         bctx.closePath();
         bctx.fill();
 
+        // A winding stream ties the hills, bridge and foreground together.
+        var traceRiver = function () {
+          bctx.beginPath();
+          bctx.moveTo(w * 0.64, h * 0.43);
+          bctx.bezierCurveTo(w * 0.59, h * 0.54, w * 0.75, h * 0.59, w * 0.7, h * 0.7);
+          bctx.bezierCurveTo(w * 0.64, h * 0.82, w * 0.79, h * 0.88, w * 0.73, h);
+        };
+        traceRiver();
+        bctx.lineCap = "round";
+        bctx.lineJoin = "round";
+        bctx.strokeStyle = "rgba(52, 93, 61, 0.28)";
+        bctx.lineWidth = 33;
+        bctx.stroke();
+        traceRiver();
+        bctx.strokeStyle = "#d9c690";
+        bctx.lineWidth = 28;
+        bctx.stroke();
+        traceRiver();
+        bctx.strokeStyle = "#b5d294";
+        bctx.lineWidth = 23;
+        bctx.stroke();
+        traceRiver();
+        var stream = bctx.createLinearGradient(w * 0.59, 0, w * 0.76, 0);
+        stream.addColorStop(0, "#4a9fc1");
+        stream.addColorStop(0.5, "#83d0df");
+        stream.addColorStop(1, "#438fb8");
+        bctx.strokeStyle = stream;
+        bctx.lineWidth = 19;
+        bctx.stroke();
+
+        for (var ripple = 0; ripple < 3; ripple++) {
+          var ry = h * (0.55 + ripple * 0.12);
+          var rx = w * (0.66 + Math.sin(timeSec * 0.6 + ripple) * 0.025);
+          bctx.strokeStyle = "rgba(236, 252, 245, 0.58)";
+          bctx.lineWidth = 1.4;
+          bctx.beginPath();
+          bctx.moveTo(rx - 8, ry);
+          bctx.quadraticCurveTo(rx, ry - 2, rx + 8, ry);
+          bctx.stroke();
+        }
+
+        // Soft footpath and a little timber crossing.
+        bctx.beginPath();
+        bctx.moveTo(w * 0.31, h);
+        bctx.bezierCurveTo(w * 0.38, h * 0.83, w * 0.43, h * 0.79, w * 0.52, h * 0.72);
+        bctx.strokeStyle = "rgba(70, 91, 48, 0.24)";
+        bctx.lineWidth = 13;
+        bctx.stroke();
+        bctx.strokeStyle = "#dfc18d";
+        bctx.lineWidth = 9;
+        bctx.stroke();
+        bctx.save();
+        bctx.translate(w * 0.685, h * 0.68);
+        bctx.rotate(-0.2);
+        roundRectPath(bctx, -24, -4, 48, 8, 3);
+        fillStroke(bctx, "#9a6845", "#5a4330", 1.8);
+        bctx.strokeStyle = "rgba(255, 232, 182, 0.8)";
+        bctx.lineWidth = 1;
+        bctx.beginPath();
+        bctx.moveTo(-16, -3);
+        bctx.lineTo(-16, 3);
+        bctx.moveTo(-5, -3);
+        bctx.lineTo(-5, 3);
+        bctx.moveTo(6, -3);
+        bctx.lineTo(6, 3);
+        bctx.moveTo(17, -3);
+        bctx.lineTo(17, 3);
+        bctx.stroke();
+        bctx.restore();
+
+        // Trees and homes sit at varied depths instead of forming a flat banner.
         if (this.sprites.house && this.sprites.tree && this.sprites.turbineBase) {
-          bctx.drawImage(this.sprites.tree, 28, 148, 52, 52);
-          bctx.drawImage(this.sprites.house, 76, 154, 52, 52);
-          bctx.drawImage(this.sprites.tree, 348, 142, 52, 52);
-          bctx.drawImage(this.sprites.turbineBase, 398, 132, 54, 54);
-          this._drawCartoonBlades(bctx, 425, 147, timeSec * 1.8, 15);
+          this._drawCartoonTree(bctx, w * 0.1, h * 0.77, 0.82, "#23542b", "#377a40", "#5aa65b");
+          this._drawCartoonTree(bctx, w * 0.47, h * 0.66, 0.66, "#285f34", "#438b48", "#6db862");
+          this._drawCartoonTree(bctx, w * 0.91, h * 0.79, 1.05, "#1d4623", "#326f39", "#5ca75a");
+          this._drawCartoonTree(bctx, w * 0.82, h * 0.69, 0.72, "#295f32", "#438b48", "#6db862");
+          bctx.drawImage(this.sprites.house, w * 0.73, h * 0.55, 55, 55);
+          bctx.drawImage(this.sprites.house, w * 0.29, h * 0.59, 42, 42);
+          bctx.drawImage(this.sprites.farm, w * 0.51, h * 0.62, 43, 43);
+          bctx.drawImage(this.sprites.turbineBase, w * 0.38, h * 0.35, 42, 54);
+          this._drawCartoonBlades(bctx, w * 0.405, h * 0.38, timeSec * 1.25, 14);
+        }
+
+        // Tiny birds and flower glints add calm movement to the distant field.
+        for (var bird = 0; bird < 3; bird++) {
+          var bx = (timeSec * (8 + bird * 2) + bird * 145 + 35) % (w + 24) - 12;
+          var by = h * (0.25 + bird * 0.055) + Math.sin(timeSec * 1.8 + bird) * 3;
+          bctx.strokeStyle = "rgba(55, 87, 79, 0.68)";
+          bctx.lineWidth = 1.4;
+          bctx.beginPath();
+          bctx.moveTo(bx - 4, by);
+          bctx.quadraticCurveTo(bx, by - 4, bx + 4, by);
+          bctx.stroke();
+        }
+
+        for (var bloom = 0; bloom < 24; bloom++) {
+          var fx = (bloom * 83 + 17) % w;
+          var fy = h * (0.73 + ((bloom * 19) % 25) / 100);
+          bctx.fillStyle = bloom % 3 === 0 ? "#fff0bc" : (bloom % 2 ? "#f5b1c2" : "#e6a84d");
+          bctx.beginPath();
+          bctx.arc(fx, fy, bloom % 4 === 0 ? 1.8 : 1.25, 0, Math.PI * 2);
+          bctx.fill();
         }
       }
     }

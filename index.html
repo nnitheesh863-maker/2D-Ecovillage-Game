@@ -17,7 +17,7 @@
         <div class="menu-emblem">
           <canvas id="menu-emblem-canvas" width="64" height="64" aria-hidden="true"></canvas>
         </div>
-        <p class="menu-kicker">NATURE SIMULATION • G0493</p>
+        <p class="menu-kicker">A SUSTAINABLE VILLAGE SIMULATION</p>
         <h1 class="game-title">ECO VILLAGE</h1>
         <p class="game-subtitle">
           Grow a thriving, cozy community in harmony with nature. Balance food, water,
@@ -161,6 +161,7 @@
             <div class="res-meta">
               <span class="res-label">Nature</span>
               <span class="res-val"><strong id="val-nature">0</strong><small id="delta-nature">/100</small></span>
+              <span class="res-meter" role="progressbar" aria-label="Nature" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="meter-nature"></span></span>
             </div>
           </div>
 
@@ -169,6 +170,7 @@
             <div class="res-meta">
               <span class="res-label">Happy</span>
               <span class="res-val"><strong id="val-happiness">0</strong><small id="delta-happiness">/100</small></span>
+              <span class="res-meter" role="progressbar" aria-label="Happiness" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="meter-happiness"></span></span>
             </div>
           </div>
 
@@ -177,6 +179,7 @@
             <div class="res-meta">
               <span class="res-label">Pollution</span>
               <span class="res-val"><strong id="val-pollution">0</strong><small id="delta-pollution">+0</small></span>
+              <span class="res-meter" role="progressbar" aria-label="Pollution" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="meter-pollution"></span></span>
             </div>
           </div>
 
@@ -185,6 +188,7 @@
             <div class="res-meta">
               <span class="res-label">Villagers <span id="housing-full-badge" class="housing-full-badge hidden">FULL</span></span>
               <span class="res-val"><strong id="val-villagers">0</strong><small id="val-capacity">/8</small></span>
+              <span class="res-meter" role="progressbar" aria-label="Housing capacity" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0"><span id="meter-villagers"></span></span>
             </div>
           </div>
         </div>
