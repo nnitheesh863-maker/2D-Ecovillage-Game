@@ -2843,6 +2843,93 @@ body {
   width: 64px;
 }
 
+.top-dashboard {
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+}
+
+.resource-strip {
+  overflow: hidden;
+  min-width: 0;
+  gap: 4px;
+  align-items: stretch;
+}
+
+.res-pill {
+  align-items: center;
+  min-width: 0;
+  min-height: 42px;
+  padding: 4px 6px;
+  gap: 2px 5px;
+}
+
+.res-icon {
+  width: 22px;
+  height: 22px;
+  font-size: 0.82rem;
+  border-radius: 7px;
+}
+
+.res-meta {
+  width: 100%;
+  min-width: 0;
+  gap: 1px;
+}
+
+.res-label {
+  font-size: 0.54rem;
+  letter-spacing: 0.04em;
+}
+
+.res-val {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  font-size: 0.78rem;
+  white-space: nowrap;
+  overflow: visible;
+}
+
+.res-val small {
+  margin-left: 1px;
+  font-size: 0.56rem;
+}
+
+.res-meter {
+  width: 100%;
+  margin-top: 1px;
+}
+
+.dash-controls {
+  gap: 4px;
+}
+
+.dash-controls > .pixel-btn {
+  min-height: 34px;
+  padding: 5px 10px;
+  font-size: 0.8rem;
+}
+
+.hud-audio-group {
+  min-height: 34px;
+  padding: 2px 6px;
+}
+
+.hud-audio-group .volume-slider {
+  width: 48px;
+}
+
+.map-toolbar {
+  align-items: center;
+}
+
+.status-banner {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: fit-content;
+}
+
 /* Soft rolling meadow backdrop behind the square game canvas (replaces stretched pillars) */
 .canvas-wrapper::before,
 .canvas-wrapper::after {
@@ -2862,6 +2949,31 @@ body {
 
 .canvas-wrapper::after {
   right: -14%;
+}
+
+@media (max-width: 1400px) and (min-width: 981px) {
+  .level-name-wrap .level-title {
+    display: none;
+  }
+
+  .res-icon {
+    width: 19px;
+    height: 19px;
+    font-size: 0.74rem;
+  }
+
+  .res-pill {
+    padding: 4px 5px;
+    gap: 2px 4px;
+  }
+
+  .res-val {
+    font-size: 0.74rem;
+  }
+
+  .res-val small {
+    font-size: 0.54rem;
+  }
 }
 
 @media (max-height: 480px) and (orientation: landscape) {
