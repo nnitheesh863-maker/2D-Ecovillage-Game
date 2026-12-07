@@ -1321,6 +1321,13 @@
         fillStroke(ctx, "#d9a977", INK, 1.8);
         roundRectPath(ctx, bx - 5, by + 8, Eco.TILE_PX + 10, 4, 2);
         fillStroke(ctx, "#d9a977", INK, 1.8);
+        ctx.fillStyle = "#5c3b24";
+        ctx.beginPath();
+        ctx.arc(bx - 2, by - 12, 1.6, 0, Math.PI * 2);
+        ctx.arc(bx + Eco.TILE_PX + 2, by - 12, 1.6, 0, Math.PI * 2);
+        ctx.arc(bx - 2, by + 10, 1.6, 0, Math.PI * 2);
+        ctx.arc(bx + Eco.TILE_PX + 2, by + 10, 1.6, 0, Math.PI * 2);
+        ctx.fill();
         ctx.restore();
       }
     },
