@@ -97,6 +97,9 @@
     },
 
     _showScreen: function (screenName) {
+      if (screenName !== "game") {
+        this.hoverTile = null;
+      }
       this.currentScreen = screenName;
       Eco.UI.showOverlay(screenName);
     },
