@@ -1113,6 +1113,13 @@ kbd {
   transition: transform 0.1s ease, background-color 0.15s ease, box-shadow 0.1s ease;
 }
 
+.build-btn:focus-visible,
+.crop-btn:focus-visible,
+.compost-btn:focus-visible {
+  outline: 2.5px solid var(--sky-deep);
+  outline-offset: 2px;
+}
+
 .build-btn:hover {
   background: #fff8e7;
   transform: translateY(-1px);
