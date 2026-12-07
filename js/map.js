@@ -230,6 +230,16 @@
       return bridges;
     },
 
+    countBuiltBuildings: function () {
+      var total = 0;
+      for (var r = 0; r < this.rows; r++) {
+        for (var c = 0; c < this.cols; c++) {
+          if (this.tiles[r][c].building) total++;
+        }
+      }
+      return total;
+    },
+
     getWalkableVillagerSpots: function () {
       var spots = [];
       for (var r = 0; r < this.rows; r++) {
