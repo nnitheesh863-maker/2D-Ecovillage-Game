@@ -68,6 +68,8 @@
     forestVariants: [],
     flowerVariants: [],
     floatingTexts: [],
+    particles: [],
+    seasonParticles: [],
     villagers: [],
     butterflies: [],
     wildlife: [],
@@ -101,6 +103,46 @@
           y: Math.random() * 740,
           len: 10 + Math.random() * 10,
           speed: 260 + Math.random() * 110
+        });
+      }
+      this.seasonParticles = [];
+      for (var sp = 0; sp < 26; sp++) {
+        this.seasonParticles.push({
+          x: Math.random() * 740,
+          y: Math.random() * 740,
+          vx: 10 + Math.random() * 18,
+          vy: 14 + Math.random() * 16,
+          size: 2.2 + Math.random() * 2.4,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+      this.particles = [];
+    },
+
+    spawnParticles: function (col, row, kind) {
+      var cx = (col + 0.5) * Eco.TILE_PX;
+      var cy = (row + 0.5) * Eco.TILE_PX;
+      var count = kind === "demolish" ? 12 : 14;
+      var palettes = {
+        build: ["#fff3b0", "#b8f29b", "#ffffff", "#f5d76e"],
+        tree: ["#6bd164", "#a9eb8f", "#ffdf8c", "#4ea353"],
+        compost: ["#ffdf6b", "#9fe870", "#fff7c9"],
+        demolish: ["#d4b48c", "#a37b56", "#e8d7bc", "#f29d8f"]
+      };
+      var colors = palettes[kind] || palettes.build;
+      for (var i = 0; i < count; i++) {
+        var ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        var spd = 24 + Math.random() * 44;
+        this.particles.push({
+          x: cx + (Math.random() - 0.5) * 10,
+          y: cy + (Math.random() - 0.5) * 10,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 14,
+          size: 2.2 + Math.random() * 2.8,
+          color: colors[i % colors.length],
+          shape: kind === "tree" || (kind === "build" && i % 3 === 0) ? "leaf" : "circle",
+          life: 0.65 + Math.random() * 0.4,
+          maxLife: 1.0
         });
       }
     },
@@ -839,6 +881,7 @@
         ctx.stroke();
       }
 
+      this._updateAndDrawParticles(ctx, dt);
       this._updateAndDrawFloatingTexts(ctx, dt);
       ctx.restore();
 
@@ -1583,6 +1626,36 @@
         c.x += c.speed * dt;
         if (c.x > canvasW + 60) c.x = -c.w - 40;
         drawCartoonCloud(ctx, c.x, c.y, c.w, 34, 0.16);
+      }
+    },
+
+    _updateAndDrawParticles: function (ctx, dt) {
+      if (!this.particles || !this.particles.length) return;
+      for (var i = this.particles.length - 1; i >= 0; i--) {
+        var p = this.particles[i];
+        p.life -= dt;
+        if (p.life <= 0) {
+          this.particles.splice(i, 1);
+          continue;
+        }
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy += 42 * dt;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, Math.min(1, p.life / 0.45));
+        ctx.fillStyle = p.color;
+        if (p.shape === "leaf") {
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.life * 6);
+          ctx.beginPath();
+          ctx.ellipse(0, 0, p.size * 1.3, p.size * 0.7, 0, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
       }
     },
 
