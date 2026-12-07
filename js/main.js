@@ -488,6 +488,8 @@
           var idx = parseInt(e.key, 10) - 1;
           var bId = Eco.BUILDING_ORDER[idx];
           if (bId) self.setTool(bId);
+        } else if (e.key === "h" || e.key === "H" || e.key === "?") {
+          $("btn-game-help").click();
         } else if (e.key === "e" || e.key === "E") {
           $("btn-ecosystem").click();
         } else if (e.key === "x" || e.key === "X") {
