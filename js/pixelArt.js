@@ -1859,6 +1859,10 @@
         var c = this.clouds[i];
         c.x += c.speed * dt;
         if (c.x > canvasW + 60) c.x = -c.w - 40;
+        ctx.fillStyle = "rgba(28, 62, 34, 0.06)";
+        ctx.beginPath();
+        ctx.ellipse(c.x + 8, c.y + 24, c.w * 0.42, 11, 0, 0, Math.PI * 2);
+        ctx.fill();
         drawCartoonCloud(ctx, c.x, c.y, c.w, 34, 0.16);
       }
     },
