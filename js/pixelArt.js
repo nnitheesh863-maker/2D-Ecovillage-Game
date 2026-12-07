@@ -1711,6 +1711,42 @@
         ctx.lineWidth = 3;
         roundRectPath(ctx, x + 2, y + 2, Eco.TILE_PX - 4, Eco.TILE_PX - 4, 9);
         ctx.stroke();
+
+        // Draw glowing adjacency bonus links to nearby River / Pond / Well / Greenery
+        if (ok && (activeTool === "farm" || activeTool === "well" || activeTool === "house")) {
+          var neighbors = Eco.Map.getNeighbors(c, r);
+          var cx0 = x + Eco.TILE_PX * 0.5;
+          var cy0 = y + Eco.TILE_PX * 0.5;
+          for (var ni = 0; ni < neighbors.length; ni++) {
+            var nb = neighbors[ni];
+            var match = false;
+            if (activeTool === "farm" && (nb.terrain === Eco.TERRAIN.RIVER || nb.terrain === Eco.TERRAIN.POND || (nb.building && nb.building.type === "well"))) {
+              match = true;
+            } else if (activeTool === "well" && (nb.terrain === Eco.TERRAIN.RIVER || nb.terrain === Eco.TERRAIN.POND)) {
+              match = true;
+            } else if (activeTool === "house" && (nb.terrain === Eco.TERRAIN.FOREST || nb.terrain === Eco.TERRAIN.FLOWER || nb.terrain === Eco.TERRAIN.POND || (nb.building && nb.building.type === "tree"))) {
+              match = true;
+            }
+            if (match) {
+              var ncx = (nb.col + 0.5) * Eco.TILE_PX;
+              var ncy = (nb.row + 0.5) * Eco.TILE_PX;
+              ctx.save();
+              ctx.setLineDash([4, 3]);
+              ctx.strokeStyle = "#fff3a6";
+              ctx.lineWidth = 2.2;
+              ctx.beginPath();
+              ctx.moveTo(cx0, cy0);
+              ctx.lineTo(ncx, ncy);
+              ctx.stroke();
+              ctx.setLineDash([]);
+              ctx.fillStyle = "#ffe470";
+              ctx.beginPath();
+              ctx.arc((cx0 + ncx) * 0.5, (cy0 + ncy) * 0.5, 4, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.restore();
+            }
+          }
+        }
       } else if (activeTool === "demolish") {
         var hasB = Boolean(tile && tile.building);
         roundRectPath(ctx, x + 2, y + 2, Eco.TILE_PX - 4, Eco.TILE_PX - 4, 9);
