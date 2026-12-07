@@ -321,6 +321,7 @@
       }
       this.state.lastLog = msg;
       Eco.Renderer.addFloatingText(col, row, "+" + bCfg.shortName, "#d8ffba");
+      Eco.Renderer.spawnParticles(col, row, bCfg.id === "tree" ? "tree" : "build");
 
       this._checkVictory();
       this.saveGame();
@@ -365,6 +366,7 @@
       Eco.Renderer.syncWildlife(this.state.biodiversity);
       this.state.lastLog = "Demolished " + bCfg.name + " (refunded 50% resources).";
       Eco.Renderer.addFloatingText(col, row, "Removed", "#ffd2b8");
+      Eco.Renderer.spawnParticles(col, row, "demolish");
       this.saveGame();
       return { ok: true, message: this.state.lastLog };
     },
@@ -403,6 +405,7 @@
       this.state.nature = clamp(this.state.nature + 1, 0, 100);
       this.state.lastLog = "Applied organic Compost to Farm (+4 Food/day for 3 days)!";
       Eco.Renderer.addFloatingText(col, row, "+Compost!", "#ffeb99");
+      Eco.Renderer.spawnParticles(col, row, "compost");
       this.saveGame();
       return { ok: true };
     },
@@ -418,6 +421,7 @@
             b.compostDays = 3;
             count++;
             Eco.Renderer.addFloatingText(c, r, "+Compost", "#ffeb99");
+            Eco.Renderer.spawnParticles(c, r, "compost");
           }
         }
       }

@@ -68,6 +68,8 @@
     forestVariants: [],
     flowerVariants: [],
     floatingTexts: [],
+    particles: [],
+    seasonParticles: [],
     villagers: [],
     butterflies: [],
     wildlife: [],
@@ -103,6 +105,46 @@
           speed: 260 + Math.random() * 110
         });
       }
+      this.seasonParticles = [];
+      for (var sp = 0; sp < 26; sp++) {
+        this.seasonParticles.push({
+          x: Math.random() * 740,
+          y: Math.random() * 740,
+          vx: 10 + Math.random() * 18,
+          vy: 14 + Math.random() * 16,
+          size: 2.2 + Math.random() * 2.4,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+      this.particles = [];
+    },
+
+    spawnParticles: function (col, row, kind) {
+      var cx = (col + 0.5) * Eco.TILE_PX;
+      var cy = (row + 0.5) * Eco.TILE_PX;
+      var count = kind === "demolish" ? 12 : 14;
+      var palettes = {
+        build: ["#fff3b0", "#b8f29b", "#ffffff", "#f5d76e"],
+        tree: ["#6bd164", "#a9eb8f", "#ffdf8c", "#4ea353"],
+        compost: ["#ffdf6b", "#9fe870", "#fff7c9"],
+        demolish: ["#d4b48c", "#a37b56", "#e8d7bc", "#f29d8f"]
+      };
+      var colors = palettes[kind] || palettes.build;
+      for (var i = 0; i < count; i++) {
+        var ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        var spd = 24 + Math.random() * 44;
+        this.particles.push({
+          x: cx + (Math.random() - 0.5) * 10,
+          y: cy + (Math.random() - 0.5) * 10,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 14,
+          size: 2.2 + Math.random() * 2.8,
+          color: colors[i % colors.length],
+          shape: kind === "tree" || (kind === "build" && i % 3 === 0) ? "leaf" : "circle",
+          life: 0.65 + Math.random() * 0.4,
+          maxLife: 1.0
+        });
+      }
     },
 
     syncWildlife: function (biodiversity) {
@@ -125,7 +167,7 @@
 
       while (this.wildlife.length < targetCount) {
         var idx = this.wildlife.length;
-        var kind = idx % 3 === 0 ? "bird" : (idx % 3 === 1 && pondSpots.length ? "duck" : "bunny");
+        var kind = idx % 4 === 0 ? "bird" : (idx % 4 === 1 && pondSpots.length ? "duck" : (idx % 4 === 2 ? "bunny" : "deer"));
         var spot = kind === "duck" ? pondSpots[idx % pondSpots.length] : forestSpots[idx % forestSpots.length];
         this.wildlife.push({
           kind: kind,
@@ -822,7 +864,7 @@
         }
       }
 
-      this._updateAndDrawVillagers(ctx, dt, timeSec);
+      this._updateAndDrawVillagers(ctx, dt, timeSec, gameState);
       this._updateAndDrawWildlife(ctx, dt, timeSec, gameState);
       this._drawButterflies(ctx, timeSec);
 
@@ -839,6 +881,7 @@
         ctx.stroke();
       }
 
+      this._updateAndDrawParticles(ctx, dt);
       this._updateAndDrawFloatingTexts(ctx, dt);
       ctx.restore();
 
@@ -1040,6 +1083,13 @@
       ctx.fillStyle = skyBand;
       ctx.fillRect(0, 0, w, m + 16);
 
+      // Gentle sunbeam glow in top-left corner
+      var beamGrad = ctx.createRadialGradient(w * 0.08, 0, 4, w * 0.08, 0, w * 0.38);
+      beamGrad.addColorStop(0, "rgba(255, 249, 198, 0.36)");
+      beamGrad.addColorStop(1, "rgba(255, 249, 198, 0)");
+      ctx.fillStyle = beamGrad;
+      ctx.fillRect(0, 0, w * 0.5, m + 40);
+
       ctx.fillStyle = "rgba(130, 174, 189, 0.55)";
       ctx.beginPath();
       ctx.moveTo(0, m * 0.85);
@@ -1051,6 +1101,18 @@
       ctx.lineTo(0, m + 10);
       ctx.closePath();
       ctx.fill();
+
+      // Distant evergreen silhouettes along the ridge
+      ctx.fillStyle = "rgba(74, 126, 86, 0.35)";
+      for (var rx = 18; rx < w - 18; rx += 22) {
+        var rh = 7 + ((rx * 7) % 6);
+        ctx.beginPath();
+        ctx.moveTo(rx, m * 0.66 - rh);
+        ctx.lineTo(rx + 6, m * 0.72);
+        ctx.lineTo(rx - 6, m * 0.72);
+        ctx.closePath();
+        ctx.fill();
+      }
 
       // Layered, rolling meadow shapes continue behind the playable valley.
       ctx.fillStyle = "rgba(220, 244, 166, 0.28)";
@@ -1071,7 +1133,9 @@
         [w - m * 0.48, m * 0.76, "#285f34", "#3c8042", "#61a957", true],
         [m * 0.48, h - m * 0.76, "#285f34", "#3c8042", "#61a957", false],
         [m * 0.46, h * 0.46, "#295f32", "#418846", "#6bb862", true],
-        [w - m * 0.46, h * 0.38, "#295f32", "#418846", "#6bb862", false]
+        [w - m * 0.46, h * 0.38, "#295f32", "#418846", "#6bb862", false],
+        [m * 0.48, h * 0.26, "#2d6937", "#438b48", "#69b65f", false],
+        [w - m * 0.48, h * 0.72, "#285f34", "#3c8042", "#61a957", true]
       ];
       for (var ti = 0; ti < edgeTrees.length; ti++) {
         if (edgeTrees[ti][5]) {
@@ -1079,6 +1143,33 @@
         } else {
           this._drawCartoonTree(ctx, edgeTrees[ti][0], edgeTrees[ti][1], 0.42, edgeTrees[ti][2], edgeTrees[ti][3], edgeTrees[ti][4]);
         }
+      }
+
+      // Cozy corner shrubbery & pebble accents around the valley border
+      var shrubs = [
+        [w * 0.38, h - m * 0.48], [w * 0.56, h - m * 0.45],
+        [w * 0.42, m * 0.52], [m * 0.48, h * 0.68], [w - m * 0.48, h * 0.22]
+      ];
+      for (var sb = 0; sb < shrubs.length; sb++) {
+        var sx = shrubs[sb][0];
+        var sy = shrubs[sb][1];
+        ctx.fillStyle = "#4d9148";
+        ctx.beginPath();
+        ctx.arc(sx - 4, sy + 1, 5, 0, Math.PI * 2);
+        ctx.arc(sx + 4, sy + 1, 4.5, 0, Math.PI * 2);
+        ctx.arc(sx, sy - 2, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Floating golden pollen motes in the outer border
+      for (var pm = 0; pm < 12; pm++) {
+        var mx = ((timeSec * 8 + pm * 79) % w);
+        var my = ((pm * 137 + Math.sin(timeSec * 1.4 + pm) * 14) % h);
+        if (mx > m && mx < w - m && my > m && my < h - m) continue;
+        ctx.fillStyle = "rgba(255, 246, 178, 0.55)";
+        ctx.beginPath();
+        ctx.arc(mx, my, 1.7, 0, Math.PI * 2);
+        ctx.fill();
       }
 
       var flowerSpots = [
@@ -1285,6 +1376,16 @@
         ctx.beginPath();
         ctx.arc(x + Eco.TILE_PX - 9, y + 9, 3, 0, Math.PI * 2);
         ctx.fill();
+        ctx.strokeStyle = "#8a5a14";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+      // Tiny wooden garden sign / mini scarecrow on harvest-ready farms
+      if (stage === 2) {
+        ctx.fillStyle = "#c9925a";
+        ctx.fillRect(x + 8, y + 7, 2.2, 7);
+        ctx.fillStyle = "#f2d28b";
+        ctx.fillRect(x + 6, y + 6, 6, 3.2);
       }
       ctx.restore();
     },
@@ -1307,6 +1408,16 @@
 
       if (type === "farm") {
         this._drawFarmDynamic(ctx, b, x, y, timeSec);
+        // Subtle water sparkle when irrigated by nearby River, Pond, or Well
+        var farmAdj = Eco.Map.getAdjacencyBonus(c, r, "farm");
+        if (farmAdj.food > 0) {
+          var dropY = y + 10 + ((timeSec * 14 + c) % 10);
+          ctx.fillStyle = "rgba(130, 224, 255, 0.8)";
+          ctx.beginPath();
+          ctx.arc(x + 12, dropY, 1.8, 0, Math.PI * 2);
+          ctx.arc(x + 36, dropY - 3, 1.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
         ctx.restore();
         return;
       }
@@ -1323,6 +1434,29 @@
       if (type === "tree") {
         var sway = Math.sin(timeSec * 2.1 + c + r) * 1.4;
         ctx.drawImage(this.sprites.tree, x + sway, y, Eco.TILE_PX, Eco.TILE_PX);
+        var sIdx = gameState ? (gameState.seasonIndex || 0) : 0;
+        if (sIdx === 0) {
+          // Spring cherry/apple blossoms
+          ctx.fillStyle = "#ffbfd3";
+          ctx.beginPath();
+          ctx.arc(x + 17 + sway, y + 18, 2.1, 0, Math.PI * 2);
+          ctx.arc(x + 28 + sway, y + 14, 1.9, 0, Math.PI * 2);
+          ctx.arc(x + 24 + sway, y + 24, 1.8, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (sIdx === 2) {
+          // Autumn amber canopy highlights
+          ctx.fillStyle = "rgba(245, 168, 56, 0.55)";
+          ctx.beginPath();
+          ctx.arc(x + 21 + sway, y + 17, 7, 0, Math.PI * 2);
+          ctx.arc(x + 29 + sway, y + 21, 5.5, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (sIdx === 3) {
+          // Winter frost tips
+          ctx.fillStyle = "rgba(242, 250, 255, 0.72)";
+          ctx.beginPath();
+          ctx.ellipse(x + 24 + sway, y + 12, 8, 3.2, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
         ctx.restore();
         return;
       }
@@ -1337,21 +1471,37 @@
         roundRectPath(ctx, x + 33, y + 28, 9, 12, 3);
         fillStroke(ctx, "#52a9db", INK, 1.5);
       }
+      if (type === "well" && Math.sin(timeSec * 2.8 + r) > 0.3) {
+        ctx.strokeStyle = "rgba(232, 252, 255, 0.75)";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(x + 24, y + 30, 3.2, 0.3, 2.2);
+        ctx.stroke();
+      }
 
       // Compost bin beside Recycling Hub when Composting policy is active
       if (type === "recycling" && gameState && gameState.policies && gameState.policies.composting) {
         roundRectPath(ctx, x + 34, y + 29, 10, 10, 2.5);
         fillStroke(ctx, "#87bd5c", INK, 1.5);
       }
-
-      // Soft round cartoon chimney smoke puff
-      if (type === "house") {
-        var puff = (timeSec * 0.9 + c * 0.9 + r) % 2;
-        var alpha = (1 - puff / 2) * 0.72;
-        ctx.fillStyle = "rgba(255, 252, 244, " + alpha.toFixed(2) + ")";
+      if (type === "recycling") {
+        var pulseR = 0.55 + Math.sin(timeSec * 3.2 + c) * 0.35;
+        ctx.fillStyle = "rgba(148, 245, 130, " + pulseR.toFixed(2) + ")";
         ctx.beginPath();
-        ctx.arc(x + 34 + Math.sin(timeSec * 2 + c) * 2.5, y + 6 - puff * 9, 2.8 + puff * 1.6, 0, Math.PI * 2);
+        ctx.arc(x + 24, y + 16, 2.1, 0, Math.PI * 2);
         ctx.fill();
+      }
+
+      // Soft round cartoon chimney smoke puffs (layered)
+      if (type === "house") {
+        for (var sp = 0; sp < 2; sp++) {
+          var puff = (timeSec * 0.85 + c * 0.9 + r + sp * 1.0) % 2;
+          var alpha = (1 - puff / 2) * 0.68;
+          ctx.fillStyle = "rgba(255, 252, 244, " + alpha.toFixed(2) + ")";
+          ctx.beginPath();
+          ctx.arc(x + 34 + Math.sin(timeSec * 2 + c + sp) * 2.5, y + 6 - puff * 10, 2.5 + puff * 1.6, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
 
       // Glossy diagonal glint on solar panels
@@ -1395,6 +1545,34 @@
           ctx.fillStyle = "#4d9158";
           ctx.fill();
           ctx.stroke();
+        } else if (w.kind === "deer") {
+          // Gentle woodland deer grazing near forest tiles
+          var drx = w.ox + Math.sin(timeSec * 0.45 + w.phase) * 9;
+          var dry = w.oy + Math.cos(timeSec * 0.35 + w.phase) * 5;
+          var nod = Math.sin(timeSec * 2.2 + w.phase) * 1.4;
+          ctx.fillStyle = "rgba(35, 62, 35, 0.22)";
+          ctx.beginPath();
+          ctx.ellipse(drx, dry + 4.5, 5.5, 2, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#c98b56";
+          ctx.strokeStyle = INK;
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.ellipse(drx, dry + 1, 5, 3.2, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(drx + 4.2, dry - 2.6 + nod, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.strokeStyle = "#7a5330";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(drx + 4, dry - 4.8 + nod);
+          ctx.lineTo(drx + 3, dry - 7.5 + nod);
+          ctx.moveTo(drx + 5, dry - 4.8 + nod);
+          ctx.lineTo(drx + 6.5, dry - 7.5 + nod);
+          ctx.stroke();
         } else {
           // Hopping meadow bunny
           var hop = Math.abs(Math.sin(timeSec * 3.2 + w.phase)) * 3;
@@ -1427,6 +1605,46 @@
       if (season && season.tint) {
         ctx.fillStyle = season.tint;
         ctx.fillRect(0, 0, w, h);
+      }
+
+      // Seasonal drifting ambient particles (blossoms, fireflies, autumn leaves, snowflakes)
+      var sIdx = gameState.seasonIndex || 0;
+      if (this.seasonParticles && this.seasonParticles.length) {
+        for (var sp = 0; sp < this.seasonParticles.length; sp++) {
+          var pt = this.seasonParticles[sp];
+          pt.x = (pt.x + pt.vx * dt) % (w + 20);
+          pt.y = (pt.y + pt.vy * dt) % (h + 20);
+          var sx = pt.x + Math.sin(timeSec * 1.8 + pt.phase) * 8;
+          var sy = pt.y;
+          ctx.save();
+          if (sIdx === 0) {
+            ctx.fillStyle = sp % 2 ? "rgba(255, 205, 224, 0.72)" : "rgba(255, 248, 220, 0.72)";
+            ctx.translate(sx, sy);
+            ctx.rotate(timeSec * 1.4 + pt.phase);
+            ctx.beginPath();
+            ctx.ellipse(0, 0, pt.size * 1.2, pt.size * 0.65, 0, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (sIdx === 1) {
+            var glow = 0.25 + Math.abs(Math.sin(timeSec * 2.4 + pt.phase)) * 0.55;
+            ctx.fillStyle = "rgba(255, 245, 160, " + glow.toFixed(2) + ")";
+            ctx.beginPath();
+            ctx.arc(sx, sy, pt.size * 0.85, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (sIdx === 2) {
+            ctx.fillStyle = sp % 2 ? "rgba(235, 146, 62, 0.78)" : "rgba(214, 92, 62, 0.72)";
+            ctx.translate(sx, sy);
+            ctx.rotate(timeSec * 1.9 + pt.phase);
+            ctx.beginPath();
+            ctx.ellipse(0, 0, pt.size * 1.4, pt.size * 0.75, 0, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.fillStyle = "rgba(255, 255, 255, 0.78)";
+            ctx.beginPath();
+            ctx.arc(sx, sy, pt.size * 0.9, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
       }
 
       var evId = gameState.activeEvent ? gameState.activeEvent.id : "";
@@ -1493,6 +1711,42 @@
         ctx.lineWidth = 3;
         roundRectPath(ctx, x + 2, y + 2, Eco.TILE_PX - 4, Eco.TILE_PX - 4, 9);
         ctx.stroke();
+
+        // Draw glowing adjacency bonus links to nearby River / Pond / Well / Greenery
+        if (ok && (activeTool === "farm" || activeTool === "well" || activeTool === "house")) {
+          var neighbors = Eco.Map.getNeighbors(c, r);
+          var cx0 = x + Eco.TILE_PX * 0.5;
+          var cy0 = y + Eco.TILE_PX * 0.5;
+          for (var ni = 0; ni < neighbors.length; ni++) {
+            var nb = neighbors[ni];
+            var match = false;
+            if (activeTool === "farm" && (nb.terrain === Eco.TERRAIN.RIVER || nb.terrain === Eco.TERRAIN.POND || (nb.building && nb.building.type === "well"))) {
+              match = true;
+            } else if (activeTool === "well" && (nb.terrain === Eco.TERRAIN.RIVER || nb.terrain === Eco.TERRAIN.POND)) {
+              match = true;
+            } else if (activeTool === "house" && (nb.terrain === Eco.TERRAIN.FOREST || nb.terrain === Eco.TERRAIN.FLOWER || nb.terrain === Eco.TERRAIN.POND || (nb.building && nb.building.type === "tree"))) {
+              match = true;
+            }
+            if (match) {
+              var ncx = (nb.col + 0.5) * Eco.TILE_PX;
+              var ncy = (nb.row + 0.5) * Eco.TILE_PX;
+              ctx.save();
+              ctx.setLineDash([4, 3]);
+              ctx.strokeStyle = "#fff3a6";
+              ctx.lineWidth = 2.2;
+              ctx.beginPath();
+              ctx.moveTo(cx0, cy0);
+              ctx.lineTo(ncx, ncy);
+              ctx.stroke();
+              ctx.setLineDash([]);
+              ctx.fillStyle = "#ffe470";
+              ctx.beginPath();
+              ctx.arc((cx0 + ncx) * 0.5, (cy0 + ncy) * 0.5, 4, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.restore();
+            }
+          }
+        }
       } else if (activeTool === "demolish") {
         var hasB = Boolean(tile && tile.building);
         roundRectPath(ctx, x + 2, y + 2, Eco.TILE_PX - 4, Eco.TILE_PX - 4, 9);
@@ -1509,8 +1763,9 @@
       }
     },
 
-    _updateAndDrawVillagers: function (ctx, dt, timeSec) {
+    _updateAndDrawVillagers: function (ctx, dt, timeSec, gameState) {
       var spots = Eco.Map.getWalkableVillagerSpots();
+      var happyMode = gameState && gameState.happiness >= 75;
       for (var i = 0; i < this.villagers.length; i++) {
         var v = this.villagers[i];
         var walking = false;
@@ -1557,6 +1812,16 @@
         ctx.beginPath();
         ctx.arc(vx, vy - 5.2, 3.6, Math.PI, 0);
         ctx.fill();
+
+        // Subtle joyful sparkle above villagers when village is thriving
+        if (happyMode && Math.sin(timeSec * 1.6 + v.phase * 2.1) > 0.92) {
+          ctx.fillStyle = "#ff85a2";
+          ctx.beginPath();
+          ctx.arc(vx - 1.5, vy - 12, 1.6, 0, Math.PI * 2);
+          ctx.arc(vx + 1.5, vy - 12, 1.6, 0, Math.PI * 2);
+          ctx.lineTo(vx, vy - 9.5);
+          ctx.fill();
+        }
       }
     },
 
@@ -1586,6 +1851,36 @@
       }
     },
 
+    _updateAndDrawParticles: function (ctx, dt) {
+      if (!this.particles || !this.particles.length) return;
+      for (var i = this.particles.length - 1; i >= 0; i--) {
+        var p = this.particles[i];
+        p.life -= dt;
+        if (p.life <= 0) {
+          this.particles.splice(i, 1);
+          continue;
+        }
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy += 42 * dt;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, Math.min(1, p.life / 0.45));
+        ctx.fillStyle = p.color;
+        if (p.shape === "leaf") {
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.life * 6);
+          ctx.beginPath();
+          ctx.ellipse(0, 0, p.size * 1.3, p.size * 0.7, 0, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+    },
+
     _updateAndDrawFloatingTexts: function (ctx, dt) {
       ctx.font = "800 13px 'Nunito', 'Trebuchet MS', sans-serif";
       ctx.textAlign = "center";
@@ -1607,6 +1902,114 @@
         ctx.globalAlpha = 1;
       }
       ctx.textAlign = "left";
+    },
+
+    /**
+     * Renders the animated miniature Eco Village diorama on the loading screen.
+     */
+    renderLoadingDecor: function (canvas, progress, timeSec) {
+      if (!canvas) return;
+      var ctx = canvas.getContext("2d");
+      ctx.imageSmoothingEnabled = true;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      var w = canvas.width;
+      var h = canvas.height;
+      var pct = Math.max(0, Math.min(1, progress || 0));
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Sky gradient
+      var sky = ctx.createLinearGradient(0, 0, 0, h * 0.75);
+      sky.addColorStop(0, "#76c5ee");
+      sky.addColorStop(0.6, "#c6ecfa");
+      sky.addColorStop(1, "#fdf2c9");
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, w, h);
+
+      // Rising morning sun
+      var sunY = h * (0.48 - pct * 0.22);
+      var sunX = w * 0.22;
+      var sg = ctx.createRadialGradient(sunX, sunY, 4, sunX, sunY, 56);
+      sg.addColorStop(0, "rgba(255, 252, 214, 0.98)");
+      sg.addColorStop(0.4, "rgba(255, 229, 138, 0.52)");
+      sg.addColorStop(1, "rgba(255, 229, 138, 0)");
+      ctx.fillStyle = sg;
+      ctx.beginPath();
+      ctx.arc(sunX, sunY, 56, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Drifting clouds
+      drawCartoonCloud(ctx, ((timeSec * 22 + 60) % (w + 120)) - 60, h * 0.22, 68, 24, 0.82);
+      drawCartoonCloud(ctx, ((timeSec * 15 + 240) % (w + 120)) - 60, h * 0.3, 54, 20, 0.65);
+
+      // Distant hills
+      ctx.fillStyle = "#8ebb9e";
+      ctx.beginPath();
+      ctx.moveTo(0, h * 0.66);
+      ctx.quadraticCurveTo(w * 0.25, h * 0.42, w * 0.52, h * 0.62);
+      ctx.quadraticCurveTo(w * 0.78, h * 0.44, w, h * 0.62);
+      ctx.lineTo(w, h);
+      ctx.lineTo(0, h);
+      ctx.closePath();
+      ctx.fill();
+
+      // Meadow foreground
+      var meadow = ctx.createLinearGradient(0, h * 0.58, 0, h);
+      meadow.addColorStop(0, "#91cc76");
+      meadow.addColorStop(1, "#579651");
+      ctx.fillStyle = meadow;
+      ctx.beginPath();
+      ctx.moveTo(0, h * 0.66);
+      ctx.bezierCurveTo(w * 0.3, h * 0.58, w * 0.65, h * 0.72, w, h * 0.62);
+      ctx.lineTo(w, h);
+      ctx.lineTo(0, h);
+      ctx.closePath();
+      ctx.fill();
+
+      // Sparkling creek
+      ctx.strokeStyle = "#d9c897";
+      ctx.lineWidth = 20;
+      ctx.beginPath();
+      ctx.moveTo(w * 0.74, h * 0.64);
+      ctx.quadraticCurveTo(w * 0.66, h * 0.82, w * 0.78, h);
+      ctx.stroke();
+      ctx.strokeStyle = "#6bc7e3";
+      ctx.lineWidth = 14;
+      ctx.stroke();
+
+      // Village sprites appearing & tree growing with loading progress
+      if (this.sprites.turbineBase) {
+        ctx.drawImage(this.sprites.turbineBase, w * 0.14, h * 0.38, 44, 54);
+        this._drawCartoonBlades(ctx, w * 0.14 + 22, h * 0.38 + 15, timeSec * 2.2, 13);
+      }
+      if (this.sprites.house) {
+        ctx.drawImage(this.sprites.house, w * 0.3, h * 0.48, 52, 52);
+        var puff = (timeSec * 1.1) % 1.5;
+        ctx.fillStyle = "rgba(255, 252, 244, " + ((1 - puff / 1.5) * 0.7).toFixed(2) + ")";
+        ctx.beginPath();
+        ctx.arc(w * 0.3 + 37 + Math.sin(timeSec * 3) * 2, h * 0.48 + 4 - puff * 10, 2.5 + puff * 1.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      if (this.sprites.solar) {
+        ctx.drawImage(this.sprites.solar, w * 0.56, h * 0.54, 38, 38);
+      }
+      // Sprouting sapling tree scaling up smoothly with progress
+      var treeScale = 0.25 + pct * 0.65;
+      this._drawCartoonTree(ctx, w * 0.48, h * 0.78, treeScale, "#285f34", "#438b48", "#6fd16a");
+
+      // Soaring birds
+      for (var b = 0; b < 3; b++) {
+        var bx = ((timeSec * 26 + b * 120) % (w + 40)) - 20;
+        var by = h * (0.2 + b * 0.06) + Math.sin(timeSec * 3 + b) * 3;
+        ctx.strokeStyle = "rgba(48, 78, 70, 0.7)";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(bx - 5, by);
+        ctx.quadraticCurveTo(bx - 2, by - 4, bx, by);
+        ctx.quadraticCurveTo(bx + 2, by - 4, bx + 5, by);
+        ctx.stroke();
+      }
     },
 
     /**
@@ -1651,9 +2054,24 @@
         bctx.fillStyle = skyGrad;
         bctx.fillRect(0, 0, w, h);
 
-        // Warm morning sun with soft atmospheric glow
+        // Warm morning sun with soft atmospheric glow & subtle sunbeams
         var sunX = w * 0.21;
         var sunY = h * 0.19;
+        bctx.save();
+        bctx.translate(sunX, sunY);
+        bctx.rotate(timeSec * 0.04);
+        for (var ray = 0; ray < 8; ray++) {
+          bctx.rotate(Math.PI / 4);
+          bctx.fillStyle = "rgba(255, 245, 185, 0.08)";
+          bctx.beginPath();
+          bctx.moveTo(0, 0);
+          bctx.lineTo(-14, -155);
+          bctx.lineTo(14, -155);
+          bctx.closePath();
+          bctx.fill();
+        }
+        bctx.restore();
+
         var sunGrad = bctx.createRadialGradient(sunX, sunY, 8, sunX, sunY, 120);
         sunGrad.addColorStop(0, "rgba(255, 252, 214, 0.96)");
         sunGrad.addColorStop(0.28, "rgba(255, 232, 148, 0.62)");
@@ -1664,13 +2082,35 @@
         bctx.arc(sunX, sunY, 120, 0, Math.PI * 2);
         bctx.fill();
 
-        // 2. Drifting cartoon clouds across the sky
+        // 2. Drifting cartoon clouds & gentle eco hot-air balloon across the sky
         var cx1 = ((timeSec * 10 + 90) % (w + 240)) - 120;
         var cx2 = ((timeSec * 6.5 + 420) % (w + 260)) - 130;
         var cx3 = ((timeSec * 8 + 730) % (w + 220)) - 110;
         drawCartoonCloud(bctx, cx1, h * 0.14, 135, 50, 0.78);
         drawCartoonCloud(bctx, cx2, h * 0.22, 110, 42, 0.62);
         drawCartoonCloud(bctx, cx3, h * 0.12, 95, 36, 0.56);
+
+        var balX = w * 0.84 + Math.sin(timeSec * 0.32) * 24;
+        var balY = h * 0.16 + Math.cos(timeSec * 0.65) * 7;
+        bctx.save();
+        bctx.strokeStyle = "#5c422c";
+        bctx.lineWidth = 1.2;
+        bctx.beginPath();
+        bctx.moveTo(balX - 5, balY + 9);
+        bctx.lineTo(balX - 3, balY + 17);
+        bctx.moveTo(balX + 5, balY + 9);
+        bctx.lineTo(balX + 3, balY + 17);
+        bctx.stroke();
+        roundRectPath(bctx, balX - 4, balY + 17, 8, 6, 2);
+        fillStroke(bctx, "#a67046", "#3f2b1d", 1.4);
+        bctx.beginPath();
+        bctx.ellipse(balX, balY, 12, 14, 0, 0, Math.PI * 2);
+        fillStroke(bctx, "#66b872", "#3f2b1d", 1.8);
+        bctx.beginPath();
+        bctx.ellipse(balX, balY, 5.5, 13.5, 0, 0, Math.PI * 2);
+        bctx.fillStyle = "#f4cf6a";
+        bctx.fill();
+        bctx.restore();
 
         // 3. Distant atmospheric mountains (2 layered ranges)
         bctx.fillStyle = "#95bed2";
@@ -1823,11 +2263,30 @@
           this._drawCartoonBlades(bctx, w * 0.1975, h * 0.487, timeSec * 1.45, 23);
 
           bctx.drawImage(this.sprites.solar, w * 0.24, h * 0.61, 56, 56);
+          if (Math.sin(timeSec * 2.2) > 0.65) {
+            bctx.strokeStyle = "rgba(255, 255, 255, 0.78)";
+            bctx.lineWidth = 2.4;
+            bctx.beginPath();
+            bctx.moveTo(w * 0.24 + 18, h * 0.61 + 29);
+            bctx.lineTo(w * 0.24 + 31, h * 0.61 + 16);
+            bctx.stroke();
+          }
           bctx.drawImage(this.sprites.house, w * 0.08, h * 0.68, 86, 86);
           bctx.drawImage(this.sprites.farm, w * 0.18, h * 0.72, 76, 76);
           bctx.drawImage(this.sprites.well, w * 0.26, h * 0.77, 64, 64);
           this._drawCartoonTree(bctx, w * 0.04, h * 0.84, 1.1, "#1f4925", "#35733c", "#5ca85a");
           this._drawPineTree(bctx, w * 0.29, h * 0.87, 0.88);
+
+          // Chimney smoke puffs rising from both menu cottages
+          for (var mp = 0; mp < 2; mp++) {
+            var mPuff = (timeSec * 0.75 + mp * 0.9) % 2;
+            var mAlpha = (1 - mPuff / 2) * 0.65;
+            bctx.fillStyle = "rgba(255, 252, 244, " + mAlpha.toFixed(2) + ")";
+            bctx.beginPath();
+            bctx.arc(w * 0.08 + 60 + Math.sin(timeSec * 2 + mp) * 3, h * 0.68 + 8 - mPuff * 16, 4 + mPuff * 2.4, 0, Math.PI * 2);
+            bctx.arc(w * 0.82 + 58 + Math.cos(timeSec * 2 + mp) * 3, h * 0.6 + 8 - mPuff * 16, 3.8 + mPuff * 2.2, 0, Math.PI * 2);
+            bctx.fill();
+          }
 
           // Right riverbank village (Cottages, Recycling Hub, Garden, Trees)
           this._drawPineTree(bctx, w * 0.94, h * 0.6, 0.95);
@@ -1837,6 +2296,38 @@
           bctx.drawImage(this.sprites.house, w * 0.72, h * 0.79, 76, 76);
           bctx.drawImage(this.sprites.farm, w * 0.89, h * 0.72, 72, 72);
           this._drawCartoonTree(bctx, w * 0.95, h * 0.85, 1.08, "#23542b", "#377a40", "#5aa65b");
+        }
+
+        // Duck swimming in menu pond & wooden signpost along path
+        var mdx = pondX + 8 + Math.sin(timeSec * 1.1) * 9;
+        var mdy = pondY - 2 + Math.cos(timeSec * 0.9) * 3;
+        bctx.fillStyle = "#fff8dc";
+        bctx.strokeStyle = INK;
+        bctx.lineWidth = 1.2;
+        bctx.beginPath();
+        bctx.ellipse(mdx, mdy, 5, 3.2, 0, 0, Math.PI * 2);
+        bctx.fill();
+        bctx.stroke();
+        bctx.beginPath();
+        bctx.arc(mdx + 4, mdy - 2.4, 2.6, 0, Math.PI * 2);
+        bctx.fillStyle = "#4d9158";
+        bctx.fill();
+        bctx.stroke();
+
+        // Fluttering butterflies over menu meadow
+        var mBflies = [[w * 0.15, h * 0.88, "#ffdf70", 0.3], [w * 0.86, h * 0.9, "#ffb8cc", 2.0]];
+        for (var mb = 0; mb < mBflies.length; mb++) {
+          var mbx = mBflies[mb][0] + Math.sin(timeSec * 1.1 + mBflies[mb][3]) * 24;
+          var mby = mBflies[mb][1] + Math.cos(timeSec * 1.5 + mBflies[mb][3]) * 10;
+          var mwing = 3 + Math.abs(Math.sin(timeSec * 10 + mb)) * 2.5;
+          bctx.fillStyle = mBflies[mb][2];
+          bctx.strokeStyle = INK;
+          bctx.lineWidth = 1;
+          bctx.beginPath();
+          bctx.ellipse(mbx - mwing * 0.7, mby, mwing, 2.4, -0.3, 0, Math.PI * 2);
+          bctx.ellipse(mbx + mwing * 0.7, mby, mwing, 2.4, 0.3, 0, Math.PI * 2);
+          bctx.fill();
+          bctx.stroke();
         }
 
         // 8. Living details: soaring birds, fluttering butterflies & drifting leaves

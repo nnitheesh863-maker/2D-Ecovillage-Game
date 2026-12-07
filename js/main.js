@@ -13,12 +13,16 @@
   var App = {
     canvas: null,
     wrapper: null,
+    loadingCanvas: null,
     menuBgCanvas: null,
     menuEmblemCanvas: null,
     activeTool: "inspect", // "inspect" | "demolish" | buildingId
     hoverTile: null,
     selectedTile: null,
-    currentScreen: "menu",
+    currentScreen: "loading",
+    loadingProgress: 0,
+    loadingStartTime: 0,
+    loadingFinished: false,
     guideReturnScreen: "menu",
     levelsReturnScreen: "menu",
     pendingDemolish: null,
@@ -31,6 +35,7 @@
 
       this.canvas = $("village-canvas");
       this.wrapper = $("canvas-wrapper");
+      this.loadingCanvas = $("loading-canvas");
       this.menuBgCanvas = $("menu-bg-canvas");
       this.menuEmblemCanvas = $("menu-emblem-canvas");
 
@@ -39,10 +44,45 @@
 
       this._bindEvents();
       Eco.UI.updateSoundButtons(Eco.Audio.enabled, Eco.Audio.volume);
-      this._showScreen("menu");
+      this._startLoadingSequence();
 
       this.lastFrameTime = performance.now();
       requestAnimationFrame(this._loop.bind(this));
+    },
+
+    _startLoadingSequence: function () {
+      this.loadingProgress = 0;
+      this.loadingFinished = false;
+      this.loadingStartTime = performance.now();
+      this._showScreen("loading");
+      var tips = [
+        "Tip: Place Farms next to the River or Wells for +3 bonus Food!",
+        "Tip: Place Cottage Houses next to Trees or Flowers for +2 Happiness!",
+        "Tip: Press E anytime to open Valley Diagnostics & Sustainability Policies!",
+        "Tip: Switch Farm crops between Wheat, Veggies, and Berry Orchards!"
+      ];
+      var tipEl = $("loading-tip");
+      if (tipEl) {
+        tipEl.textContent = tips[Math.floor(Math.random() * tips.length)];
+      }
+    },
+
+    _finishLoading: function () {
+      if (this.loadingFinished) return;
+      this.loadingFinished = true;
+      this.loadingProgress = 1;
+      var fill = $("loading-progress-fill");
+      var pctEl = $("loading-pct");
+      var statusEl = $("loading-status");
+      if (fill) fill.style.width = "100%";
+      if (pctEl) pctEl.textContent = "100%";
+      if (statusEl) statusEl.textContent = "Your Eco Village is ready!";
+      var self = this;
+      setTimeout(function () {
+        if (self.currentScreen === "loading") {
+          self._showScreen("menu");
+        }
+      }, 220);
     },
 
     fitCanvasToWrapper: function () {
@@ -90,6 +130,16 @@
 
     _bindEvents: function () {
       var self = this;
+
+      var skipBtn = $("btn-loading-skip");
+      if (skipBtn) {
+        skipBtn.addEventListener("click", function () {
+          Eco.Audio.unlockAndStart();
+          Eco.Audio.playClick();
+          self.loadingFinished = true;
+          self._showScreen("menu");
+        });
+      }
 
       // Main Menu
       $("btn-continue-game").addEventListener("click", function () {
@@ -302,6 +352,13 @@
 
       // Building menu selection
       $("building-menu").addEventListener("click", function (e) {
+        var inspBtn = e.target.closest("[data-tool='inspect']");
+        if (inspBtn) {
+          self.activeTool = "inspect";
+          Eco.UI.updateToolUI(self.activeTool);
+          Eco.Audio.playClick();
+          return;
+        }
         var btn = e.target.closest("[data-building]");
         if (!btn) return;
         var bId = btn.getAttribute("data-building");
@@ -568,7 +625,29 @@
       this.lastFrameTime = now;
       var timeSec = now / 1000;
 
-      if (this.currentScreen === "menu") {
+      if (this.currentScreen === "loading") {
+        var elapsed = (now - this.loadingStartTime) / 1000;
+        var duration = 1.45;
+        this.loadingProgress = Math.min(1, elapsed / duration);
+        var pctNum = Math.round(this.loadingProgress * 100);
+        var fillEl = $("loading-progress-fill");
+        var pctEl = $("loading-pct");
+        var statusEl = $("loading-status");
+        var barWrap = fillEl ? fillEl.parentNode : null;
+        if (fillEl) fillEl.style.width = pctNum + "%";
+        if (pctEl) pctEl.textContent = pctNum + "%";
+        if (barWrap) barWrap.setAttribute("aria-valuenow", pctNum);
+        if (statusEl) {
+          if (pctNum < 30) statusEl.textContent = "Sprouting valley meadows...";
+          else if (pctNum < 62) statusEl.textContent = "Crafting cottages & wind turbines...";
+          else if (pctNum < 90) statusEl.textContent = "Waking villagers & forest wildlife...";
+          else statusEl.textContent = "Your Eco Village is ready!";
+        }
+        Eco.Renderer.renderLoadingDecor(this.loadingCanvas, this.loadingProgress, timeSec);
+        if (this.loadingProgress >= 1 && !this.loadingFinished) {
+          this._finishLoading();
+        }
+      } else if (this.currentScreen === "menu") {
         Eco.Renderer.renderMenuDecor(this.menuBgCanvas, this.menuEmblemCanvas, timeSec);
       } else if (Eco.Simulation.state && !Eco.UI.els.screenGame.classList.contains("hidden")) {
         var animDt = Eco.Simulation.state.status === "playing" ? dt : 0;
