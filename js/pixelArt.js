@@ -1083,6 +1083,13 @@
       ctx.fillStyle = skyBand;
       ctx.fillRect(0, 0, w, m + 16);
 
+      // Gentle sunbeam glow in top-left corner
+      var beamGrad = ctx.createRadialGradient(w * 0.08, 0, 4, w * 0.08, 0, w * 0.38);
+      beamGrad.addColorStop(0, "rgba(255, 249, 198, 0.36)");
+      beamGrad.addColorStop(1, "rgba(255, 249, 198, 0)");
+      ctx.fillStyle = beamGrad;
+      ctx.fillRect(0, 0, w * 0.5, m + 40);
+
       ctx.fillStyle = "rgba(130, 174, 189, 0.55)";
       ctx.beginPath();
       ctx.moveTo(0, m * 0.85);
@@ -1094,6 +1101,18 @@
       ctx.lineTo(0, m + 10);
       ctx.closePath();
       ctx.fill();
+
+      // Distant evergreen silhouettes along the ridge
+      ctx.fillStyle = "rgba(74, 126, 86, 0.35)";
+      for (var rx = 18; rx < w - 18; rx += 22) {
+        var rh = 7 + ((rx * 7) % 6);
+        ctx.beginPath();
+        ctx.moveTo(rx, m * 0.66 - rh);
+        ctx.lineTo(rx + 6, m * 0.72);
+        ctx.lineTo(rx - 6, m * 0.72);
+        ctx.closePath();
+        ctx.fill();
+      }
 
       // Layered, rolling meadow shapes continue behind the playable valley.
       ctx.fillStyle = "rgba(220, 244, 166, 0.28)";
@@ -1114,7 +1133,9 @@
         [w - m * 0.48, m * 0.76, "#285f34", "#3c8042", "#61a957", true],
         [m * 0.48, h - m * 0.76, "#285f34", "#3c8042", "#61a957", false],
         [m * 0.46, h * 0.46, "#295f32", "#418846", "#6bb862", true],
-        [w - m * 0.46, h * 0.38, "#295f32", "#418846", "#6bb862", false]
+        [w - m * 0.46, h * 0.38, "#295f32", "#418846", "#6bb862", false],
+        [m * 0.48, h * 0.26, "#2d6937", "#438b48", "#69b65f", false],
+        [w - m * 0.48, h * 0.72, "#285f34", "#3c8042", "#61a957", true]
       ];
       for (var ti = 0; ti < edgeTrees.length; ti++) {
         if (edgeTrees[ti][5]) {
@@ -1122,6 +1143,33 @@
         } else {
           this._drawCartoonTree(ctx, edgeTrees[ti][0], edgeTrees[ti][1], 0.42, edgeTrees[ti][2], edgeTrees[ti][3], edgeTrees[ti][4]);
         }
+      }
+
+      // Cozy corner shrubbery & pebble accents around the valley border
+      var shrubs = [
+        [w * 0.38, h - m * 0.48], [w * 0.56, h - m * 0.45],
+        [w * 0.42, m * 0.52], [m * 0.48, h * 0.68], [w - m * 0.48, h * 0.22]
+      ];
+      for (var sb = 0; sb < shrubs.length; sb++) {
+        var sx = shrubs[sb][0];
+        var sy = shrubs[sb][1];
+        ctx.fillStyle = "#4d9148";
+        ctx.beginPath();
+        ctx.arc(sx - 4, sy + 1, 5, 0, Math.PI * 2);
+        ctx.arc(sx + 4, sy + 1, 4.5, 0, Math.PI * 2);
+        ctx.arc(sx, sy - 2, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Floating golden pollen motes in the outer border
+      for (var pm = 0; pm < 12; pm++) {
+        var mx = ((timeSec * 8 + pm * 79) % w);
+        var my = ((pm * 137 + Math.sin(timeSec * 1.4 + pm) * 14) % h);
+        if (mx > m && mx < w - m && my > m && my < h - m) continue;
+        ctx.fillStyle = "rgba(255, 246, 178, 0.55)";
+        ctx.beginPath();
+        ctx.arc(mx, my, 1.7, 0, Math.PI * 2);
+        ctx.fill();
       }
 
       var flowerSpots = [
