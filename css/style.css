@@ -3160,6 +3160,17 @@ body {
   }
 }
 
+.modal-card::-webkit-scrollbar,
+.building-grid::-webkit-scrollbar {
+  width: 6px;
+}
+
+.modal-card::-webkit-scrollbar-thumb,
+.building-grid::-webkit-scrollbar-thumb {
+  background: rgba(84, 131, 86, 0.35);
+  border-radius: 999px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
