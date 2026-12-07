@@ -167,7 +167,7 @@
 
       while (this.wildlife.length < targetCount) {
         var idx = this.wildlife.length;
-        var kind = idx % 3 === 0 ? "bird" : (idx % 3 === 1 && pondSpots.length ? "duck" : "bunny");
+        var kind = idx % 4 === 0 ? "bird" : (idx % 4 === 1 && pondSpots.length ? "duck" : (idx % 4 === 2 ? "bunny" : "deer"));
         var spot = kind === "duck" ? pondSpots[idx % pondSpots.length] : forestSpots[idx % forestSpots.length];
         this.wildlife.push({
           kind: kind,
@@ -1544,6 +1544,34 @@
           ctx.arc(dx + 3, dy - 2, 2.2, 0, Math.PI * 2);
           ctx.fillStyle = "#4d9158";
           ctx.fill();
+          ctx.stroke();
+        } else if (w.kind === "deer") {
+          // Gentle woodland deer grazing near forest tiles
+          var drx = w.ox + Math.sin(timeSec * 0.45 + w.phase) * 9;
+          var dry = w.oy + Math.cos(timeSec * 0.35 + w.phase) * 5;
+          var nod = Math.sin(timeSec * 2.2 + w.phase) * 1.4;
+          ctx.fillStyle = "rgba(35, 62, 35, 0.22)";
+          ctx.beginPath();
+          ctx.ellipse(drx, dry + 4.5, 5.5, 2, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#c98b56";
+          ctx.strokeStyle = INK;
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.ellipse(drx, dry + 1, 5, 3.2, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(drx + 4.2, dry - 2.6 + nod, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.strokeStyle = "#7a5330";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(drx + 4, dry - 4.8 + nod);
+          ctx.lineTo(drx + 3, dry - 7.5 + nod);
+          ctx.moveTo(drx + 5, dry - 4.8 + nod);
+          ctx.lineTo(drx + 6.5, dry - 7.5 + nod);
           ctx.stroke();
         } else {
           // Hopping meadow bunny
