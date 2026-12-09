@@ -3177,6 +3177,15 @@ body {
   }
 }
 
+@keyframes modalPop {
+  from { opacity: 0; transform: translateY(8px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.screen-overlay.active .modal-card {
+  animation: modalPop 0.22s ease-out both;
+}
+
 .modal-card::-webkit-scrollbar,
 .building-grid::-webkit-scrollbar {
   width: 6px;
