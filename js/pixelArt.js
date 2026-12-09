@@ -1538,6 +1538,14 @@
           ctx.arc(x + 36, dropY - 3, 1.5, 0, Math.PI * 2);
           ctx.fill();
         }
+        if (b.cropType === "orchard") {
+          var px = x + 24 + Math.sin(timeSec * 3.1 + c) * 10;
+          var py = y + 20 + Math.cos(timeSec * 2.4 + r) * 6;
+          ctx.fillStyle = "#ffe57a";
+          ctx.beginPath();
+          ctx.arc(px, py, 1.6, 0, Math.PI * 2);
+          ctx.fill();
+        }
         ctx.restore();
         return;
       }
