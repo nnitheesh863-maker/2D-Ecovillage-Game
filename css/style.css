@@ -2892,6 +2892,12 @@ body {
   min-height: 42px;
   padding: 4px 6px;
   gap: 2px 5px;
+  transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.2s ease;
+}
+
+.res-pill:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(53, 78, 49, 0.1);
 }
 
 .res-icon {
