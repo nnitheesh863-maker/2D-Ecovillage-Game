@@ -1112,6 +1112,16 @@
           ctx.fill();
         }
       }
+      // Subtle silver fish darting beneath the crystal river
+      var fishProgress = (timeSec * 0.14) % 1;
+      var fIdx = Math.min(points.length - 2, Math.floor(fishProgress * (points.length - 1)));
+      var fT = (fishProgress * (points.length - 1)) - fIdx;
+      var fx = points[fIdx].x + (points[fIdx + 1].x - points[fIdx].x) * fT + Math.sin(timeSec * 5) * 2;
+      var fy = points[fIdx].y + (points[fIdx + 1].y - points[fIdx].y) * fT;
+      ctx.fillStyle = "rgba(28, 92, 128, 0.42)";
+      ctx.beginPath();
+      ctx.ellipse(fx, fy, 2.2, 4.2, 0, 0, Math.PI * 2);
+      ctx.fill();
       ctx.restore();
     },
 
