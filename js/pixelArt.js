@@ -1629,6 +1629,11 @@
         ctx.beginPath();
         ctx.arc(x + 24, y + 16, 2.1, 0, Math.PI * 2);
         ctx.fill();
+        var leafRise = (timeSec * 9 + r) % 10;
+        ctx.fillStyle = "rgba(195, 255, 170, " + (0.75 - leafRise / 14).toFixed(2) + ")";
+        ctx.beginPath();
+        ctx.arc(x + 32, y + 15 - leafRise, 1.5, 0, Math.PI * 2);
+        ctx.fill();
       }
 
       // Warm cozy window light halo on cottages
