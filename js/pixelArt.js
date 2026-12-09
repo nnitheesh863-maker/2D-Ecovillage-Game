@@ -454,6 +454,10 @@
         g.quadraticCurveTo(0, ty + 9, -hw, ty + 4);
         g.quadraticCurveTo(-hw * 0.55, ty - 6, 0, ty - 18);
         fillStroke(g, tiers[t][3], "#1e3d24", 2.5);
+        g.fillStyle = "rgba(195, 245, 175, 0.22)";
+        g.beginPath();
+        g.ellipse(-hw * 0.22, ty - 4, hw * 0.26, 2.4, -0.35, 0, Math.PI * 2);
+        g.fill();
       }
       g.restore();
     },
