@@ -2234,6 +2234,17 @@
       ctx.closePath();
       ctx.fill();
 
+      // Distant pine silhouettes on loading hills
+      ctx.fillStyle = "rgba(62, 118, 74, 0.38)";
+      for (var lp = 24; lp < w - 24; lp += 34) {
+        ctx.beginPath();
+        ctx.moveTo(lp, h * 0.56);
+        ctx.lineTo(lp + 7, h * 0.64);
+        ctx.lineTo(lp - 7, h * 0.64);
+        ctx.closePath();
+        ctx.fill();
+      }
+
       // Sparkling creek
       ctx.strokeStyle = "#d9c897";
       ctx.lineWidth = 20;
@@ -2243,6 +2254,12 @@
       ctx.stroke();
       ctx.strokeStyle = "#6bc7e3";
       ctx.lineWidth = 14;
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(235, 252, 255, 0.7)";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(w * 0.7 + Math.sin(timeSec * 3) * 3, h * 0.78);
+      ctx.lineTo(w * 0.74 + Math.sin(timeSec * 3) * 3, h * 0.78);
       ctx.stroke();
 
       // Village sprites appearing & tree growing with loading progress
