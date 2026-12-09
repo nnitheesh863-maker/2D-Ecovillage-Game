@@ -977,6 +977,15 @@
         ctx.quadraticCurveTo(x + lean + 4, y - 3, x + lean + 6, y - 5);
         ctx.stroke();
       }
+      // Soft scattered micro-blossoms in the valley meadow
+      for (var d = 0; d < 28; d++) {
+        var dx = (d * 173 + 29) % w;
+        var dy = (d * 131 + 41) % h;
+        ctx.fillStyle = d % 3 === 0 ? "rgba(255, 244, 178, 0.55)" : (d % 2 ? "rgba(255, 206, 224, 0.5)" : "rgba(255, 255, 255, 0.48)");
+        ctx.beginPath();
+        ctx.arc(dx, dy, 1.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
       ctx.restore();
     },
 
