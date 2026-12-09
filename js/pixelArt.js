@@ -2323,6 +2323,10 @@
         ectx.strokeStyle = "#f4d98e";
         ectx.lineWidth = 2;
         ectx.stroke();
+        ectx.fillStyle = "rgba(255, 250, 210, 0.25)";
+        ectx.beginPath();
+        ectx.ellipse(24, 18, 14, 7, -0.45, 0, Math.PI * 2);
+        ectx.fill();
         if (this.sprites.tree && this.sprites.house) {
           ectx.drawImage(this.sprites.tree, 2, 12, 38, 42);
           ectx.drawImage(this.sprites.house, 24, 19, 34, 34);
