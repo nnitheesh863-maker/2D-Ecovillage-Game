@@ -1389,6 +1389,8 @@
         // Timber bridge deck
         roundRectPath(ctx, bx - 4, by - 12, Eco.TILE_PX + 8, 22, 5);
         fillStroke(ctx, "#b57d50", INK, 2.2);
+        ctx.fillStyle = "rgba(255, 232, 198, 0.24)";
+        ctx.fillRect(bx - 2, by - 10, Eco.TILE_PX + 4, 4);
         // Individual planks
         ctx.strokeStyle = "#7a4f30";
         ctx.lineWidth = 1.6;
