@@ -1428,8 +1428,17 @@
       var pad = 4;
       var w = Eco.TILE_PX - pad * 2;
       ctx.save();
+      ctx.fillStyle = "rgba(32, 58, 32, 0.2)";
+      roundRectPath(ctx, x + pad, y + pad + 2, w, w, 7);
+      ctx.fill();
       roundRectPath(ctx, x + pad, y + pad, w, w, 7);
       fillStroke(ctx, "#7c5438", "#4d321f", 2);
+      // Corner wooden fence posts
+      var fPosts = [[x + 4, y + 4], [x + Eco.TILE_PX - 8, y + 4], [x + 4, y + Eco.TILE_PX - 8], [x + Eco.TILE_PX - 8, y + Eco.TILE_PX - 8]];
+      for (var fp = 0; fp < fPosts.length; fp++) {
+        ctx.fillStyle = "#cfa26e";
+        ctx.fillRect(fPosts[fp][0], fPosts[fp][1], 4, 4);
+      }
 
       var crop = b.cropType || "wheat";
       var stage = typeof b.growthStage === "number" ? b.growthStage : 2;
