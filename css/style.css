@@ -935,6 +935,7 @@ kbd {
 
 .side-card {
   padding: 8px 10px;
+  background: linear-gradient(165deg, rgba(255, 254, 249, 0.96), rgba(248, 242, 226, 0.94));
 }
 
 .card-head {
