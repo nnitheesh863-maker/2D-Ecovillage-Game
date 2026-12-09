@@ -1084,6 +1084,17 @@
       ctx.lineWidth = 33;
       ctx.stroke();
 
+      // Smooth shoreline pebbles along riverbanks
+      for (var pRow = 1; pRow < level.riverColumns.length; pRow += 3) {
+        var pColX = margin + (level.riverColumns[pRow] + 0.5) * tileSize;
+        var pRowY = margin + (pRow + 0.3) * tileSize;
+        ctx.fillStyle = "#b5aa94";
+        ctx.beginPath();
+        ctx.arc(pColX - 20, pRowY, 2.5, 0, Math.PI * 2);
+        ctx.arc(pColX + 20, pRowY + 10, 2.1, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
       ctx.strokeStyle = "rgba(225, 251, 255, 0.45)";
       ctx.lineWidth = 2;
       for (var row = 1; row < level.riverColumns.length - 1; row += 2) {
