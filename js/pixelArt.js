@@ -398,6 +398,13 @@
       gr.beginPath();
       gr.ellipse(58, 58, 12, 8, 0.2, 0, Math.PI * 2);
       fillStroke(gr, "#69a85a", "#355e33", 2);
+      // Golden lichen flecks
+      gr.fillStyle = "rgba(235, 222, 130, 0.72)";
+      gr.beginPath();
+      gr.arc(32, 52, 2.3, 0, Math.PI * 2);
+      gr.arc(46, 34, 1.8, 0, Math.PI * 2);
+      gr.arc(54, 46, 2.0, 0, Math.PI * 2);
+      gr.fill();
       this.sprites.rock = cr;
 
       // Ancient Woods variations (Oak, Pine & Birch mixes)
