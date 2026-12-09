@@ -1617,6 +1617,14 @@
 
       // Soft round cartoon chimney smoke puffs (layered)
       if (type === "house") {
+        if (gameState && gameState.happiness >= 70) {
+          var blm = Math.sin(timeSec * 3 + c) * 0.8;
+          ctx.fillStyle = "#ff8fb1";
+          ctx.beginPath();
+          ctx.arc(x + 28 + blm, y + 32, 1.4, 0, Math.PI * 2);
+          ctx.arc(x + 33 + blm, y + 32, 1.4, 0, Math.PI * 2);
+          ctx.fill();
+        }
         for (var sp = 0; sp < 2; sp++) {
           var puff = (timeSec * 0.85 + c * 0.9 + r + sp * 1.0) % 2;
           var alpha = (1 - puff / 2) * 0.68;
