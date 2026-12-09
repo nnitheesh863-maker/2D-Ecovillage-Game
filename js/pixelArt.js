@@ -1866,6 +1866,16 @@
           ctx.lineTo(rd.x - 3, rd.y + rd.len);
         }
         ctx.stroke();
+        for (var rs = 0; rs < 6; rs++) {
+          var spX = ((rs * 137 + timeSec * 40) % w);
+          var spY = ((rs * 193 + 60) % h);
+          var spR = (timeSec * 8 + rs) % 5;
+          ctx.strokeStyle = "rgba(215, 245, 255, " + (0.45 - spR / 12).toFixed(2) + ")";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.ellipse(spX, spY, spR * 1.5, spR * 0.6, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
       } else if (evId === "strong_winds") {
         ctx.strokeStyle = "rgba(255, 255, 255, 0.28)";
         ctx.lineWidth = 2;
