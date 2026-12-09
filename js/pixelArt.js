@@ -2282,6 +2282,15 @@
       var treeScale = 0.25 + pct * 0.65;
       this._drawCartoonTree(ctx, w * 0.48, h * 0.78, treeScale, "#285f34", "#438b48", "#6fd16a");
 
+      // Tiny butterfly fluttering over loading meadow
+      var lbx = w * 0.62 + Math.sin(timeSec * 2.2) * 14;
+      var lby = h * 0.72 + Math.cos(timeSec * 3) * 5;
+      ctx.fillStyle = "#ffdf70";
+      ctx.beginPath();
+      ctx.arc(lbx - 2, lby, 2.2, 0, Math.PI * 2);
+      ctx.arc(lbx + 2, lby, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+
       // Soaring birds
       for (var b = 0; b < 3; b++) {
         var bx = ((timeSec * 26 + b * 120) % (w + 40)) - 20;
