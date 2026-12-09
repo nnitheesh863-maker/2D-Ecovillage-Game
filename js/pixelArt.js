@@ -1994,6 +1994,11 @@
         ctx.beginPath();
         ctx.arc(vx, vy - 4.2, 3.8, 0, Math.PI * 2);
         fillStroke(ctx, "#fde0c2", INK, 1.4);
+        ctx.fillStyle = "#3b281c";
+        ctx.beginPath();
+        ctx.arc(vx - 1.2, vy - 3.9, 0.65, 0, Math.PI * 2);
+        ctx.arc(vx + 1.2, vy - 3.9, 0.65, 0, Math.PI * 2);
+        ctx.fill();
 
         ctx.fillStyle = "#523524";
         ctx.beginPath();
