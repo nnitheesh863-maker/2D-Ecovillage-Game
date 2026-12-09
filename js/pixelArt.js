@@ -1603,6 +1603,18 @@
         ctx.fill();
       }
 
+      // Warm cozy window light halo on cottages
+      if (type === "house") {
+        var glowA = 0.22 + Math.sin(timeSec * 2.2 + c) * 0.06;
+        var wGlow = ctx.createRadialGradient(x + 30, y + 30, 2, x + 30, y + 30, 14);
+        wGlow.addColorStop(0, "rgba(255, 235, 130, " + glowA.toFixed(2) + ")");
+        wGlow.addColorStop(1, "rgba(255, 235, 130, 0)");
+        ctx.fillStyle = wGlow;
+        ctx.beginPath();
+        ctx.arc(x + 30, y + 30, 14, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
       // Soft round cartoon chimney smoke puffs (layered)
       if (type === "house") {
         for (var sp = 0; sp < 2; sp++) {
