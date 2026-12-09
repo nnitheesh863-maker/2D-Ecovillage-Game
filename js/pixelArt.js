@@ -480,6 +480,13 @@
       g.quadraticCurveTo(5, 0, 7, 12);
       g.closePath();
       fillStroke(g, trunkGrad, INK, 2.8);
+      // Warm bark highlight stroke
+      g.strokeStyle = "rgba(225, 185, 145, 0.45)";
+      g.lineWidth = 1.6;
+      g.beginPath();
+      g.moveTo(-2, 8);
+      g.lineTo(-2, -6);
+      g.stroke();
 
       // Plump scalloped foliage crown
       var crownGrad = g.createRadialGradient(-8, -32, 4, 0, -22, 28);
