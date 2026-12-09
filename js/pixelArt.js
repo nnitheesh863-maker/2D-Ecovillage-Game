@@ -923,7 +923,8 @@
       if (selectedTile && Eco.Map.inBounds(selectedTile.col, selectedTile.row)) {
         var sx = selectedTile.col * Eco.TILE_PX;
         var sy = selectedTile.row * Eco.TILE_PX;
-        ctx.strokeStyle = "#fff9dc";
+        var selAlpha = 0.72 + Math.sin(timeSec * 4.5) * 0.25;
+        ctx.strokeStyle = "rgba(255, 249, 210, " + selAlpha.toFixed(2) + ")";
         ctx.lineWidth = 3;
         roundRectPath(ctx, sx + 3, sy + 3, Eco.TILE_PX - 6, Eco.TILE_PX - 6, 8);
         ctx.stroke();
