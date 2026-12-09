@@ -1332,6 +1332,14 @@
           ctx.beginPath();
           ctx.ellipse(cx + rx * 0.25, cy + ry * 0.2, ringR, ringR * 0.5, 0, 0, Math.PI * 2);
           ctx.stroke();
+          // Tiny pond frog resting on lily pad
+          ctx.fillStyle = "#74cf59";
+          ctx.strokeStyle = "#285722";
+          ctx.lineWidth = 0.9;
+          ctx.beginPath();
+          ctx.arc(padX - 2, padY + 1, 2.1, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
           ctx.restore();
         }
       }
