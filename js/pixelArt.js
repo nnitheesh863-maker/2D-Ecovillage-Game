@@ -269,6 +269,16 @@
         g.quadraticCurveTo(tx2 + 4, ty2 - 8, tx2 + 6, ty2 - 9);
         g.stroke();
 
+        // Tiny 3-leaf clover & pebble micro-detail
+        var cx = 24 + ((v * 19) % 44);
+        var cy = 62 - ((v * 7) % 24);
+        g.fillStyle = "#569648";
+        g.beginPath();
+        g.arc(cx - 2, cy, 2.1, 0, Math.PI * 2);
+        g.arc(cx + 2, cy, 2.1, 0, Math.PI * 2);
+        g.arc(cx, cy - 2.4, 2.1, 0, Math.PI * 2);
+        g.fill();
+
         this.grassVariants.push(c);
       }
 
