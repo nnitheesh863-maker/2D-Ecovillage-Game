@@ -939,6 +939,16 @@
         var alpha = Math.min(0.28, ((gameState.pollution - 35) / 65) * 0.28);
         ctx.fillStyle = "rgba(115, 102, 78, " + alpha.toFixed(3) + ")";
         ctx.fillRect(0, 0, canvas.width, canvas.height);
+        if (gameState.pollution > 50) {
+          for (var sm = 0; sm < 3; sm++) {
+            var smx = ((timeSec * 14 + sm * 240) % (canvas.width + 120)) - 60;
+            var smy = 140 + sm * 180;
+            ctx.fillStyle = "rgba(125, 114, 96, 0.14)";
+            ctx.beginPath();
+            ctx.ellipse(smx, smy, 70, 22, 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
       }
 
       if (this.dayFlash > 0) {
