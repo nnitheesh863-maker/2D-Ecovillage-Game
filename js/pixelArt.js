@@ -2591,6 +2591,24 @@
           this._drawCartoonTree(bctx, w * 0.95, h * 0.85, 1.08, "#23542b", "#377a40", "#5aa65b");
         }
 
+        // Spinning wooden waterwheel beside the riverbank
+        bctx.save();
+        bctx.translate(w * 0.7, h * 0.56);
+        bctx.rotate(timeSec * 0.9);
+        bctx.strokeStyle = "#6e472d";
+        bctx.lineWidth = 2.2;
+        bctx.beginPath();
+        bctx.arc(0, 0, 11, 0, Math.PI * 2);
+        bctx.stroke();
+        for (var ww = 0; ww < 4; ww++) {
+          bctx.rotate(Math.PI / 2);
+          bctx.beginPath();
+          bctx.moveTo(-11, 0);
+          bctx.lineTo(11, 0);
+          bctx.stroke();
+        }
+        bctx.restore();
+
         // Duck swimming in menu pond & wooden signpost along path
         var mdx = pondX + 8 + Math.sin(timeSec * 1.1) * 9;
         var mdy = pondY - 2 + Math.cos(timeSec * 0.9) * 3;
