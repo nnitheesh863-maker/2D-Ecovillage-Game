@@ -1890,6 +1890,15 @@
       } else if (evId === "drought") {
         ctx.fillStyle = "rgba(245, 190, 95, 0.10)";
         ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = "rgba(255, 232, 165, 0.22)";
+        ctx.lineWidth = 1.6;
+        for (var hw = 0; hw < 3; hw++) {
+          var hy = h * (0.25 + hw * 0.25) + Math.sin(timeSec * 2 + hw) * 4;
+          ctx.beginPath();
+          ctx.moveTo(w * 0.15, hy);
+          ctx.quadraticCurveTo(w * 0.5, hy - 7, w * 0.85, hy);
+          ctx.stroke();
+        }
       } else if (evId === "sunny_bloom") {
         var sg = ctx.createRadialGradient(w * 0.12, h * 0.1, 10, w * 0.12, h * 0.1, w * 0.55);
         sg.addColorStop(0, "rgba(255, 246, 175, 0.16)");
