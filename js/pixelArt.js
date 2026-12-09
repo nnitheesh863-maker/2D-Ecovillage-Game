@@ -1551,6 +1551,10 @@
       }
 
       if (type === "turbine") {
+        ctx.fillStyle = "rgba(28, 56, 28, 0.16)";
+        ctx.beginPath();
+        ctx.ellipse(x + 26, y + 41, 10 + Math.sin(timeSec * 2.4 + c) * 2, 3.5, 0, 0, Math.PI * 2);
+        ctx.fill();
         ctx.drawImage(this.sprites.turbineBase, x, y, Eco.TILE_PX, Eco.TILE_PX);
         var evId = gameState && gameState.activeEvent ? gameState.activeEvent.id : "";
         var speedMult = evId === "strong_winds" ? 1.85 : (evId === "cloudy_calm" ? 0.5 : 1);
