@@ -2047,6 +2047,12 @@
         var b = this.butterflies[i];
         var bx = b.x + Math.sin(timeSec * 0.9 + b.phase) * 34;
         var by = b.y + Math.cos(timeSec * 1.3 + b.phase) * 20;
+        var prevX = b.x + Math.sin((timeSec - 0.25) * 0.9 + b.phase) * 34;
+        var prevY = b.y + Math.cos((timeSec - 0.25) * 1.3 + b.phase) * 20;
+        ctx.fillStyle = "rgba(255, 250, 205, 0.45)";
+        ctx.beginPath();
+        ctx.arc(prevX, prevY, 1.3, 0, Math.PI * 2);
+        ctx.fill();
         var wing = 2.2 + Math.abs(Math.sin(timeSec * 10 + b.phase)) * 2;
         ctx.fillStyle = b.color;
         ctx.strokeStyle = INK;
