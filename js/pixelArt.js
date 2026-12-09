@@ -1606,6 +1606,13 @@
         ctx.arc(x + 24, y + 30, 3.2, 0.3, 2.2);
         ctx.stroke();
       }
+      if (type === "well") {
+        var ropeSway = Math.sin(timeSec * 1.7 + c) * 1.2;
+        ctx.fillStyle = "#ffd980";
+        ctx.beginPath();
+        ctx.arc(x + 24 + ropeSway, y + 23, 1.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
 
       // Compost bin beside Recycling Hub when Composting policy is active
       if (type === "recycling" && gameState && gameState.policies && gameState.policies.composting) {
