@@ -1710,12 +1710,13 @@
         if (w.kind === "bird") {
           var bx = ((timeSec * 22 + w.phase * 90) % (Eco.Map.cols * Eco.TILE_PX + 40)) - 20;
           var by = w.oy + Math.sin(timeSec * 2.4 + w.phase) * 18;
+          var flap = Math.sin(timeSec * 8.5 + w.phase) * 2.5;
           ctx.strokeStyle = "#3f3328";
           ctx.lineWidth = 1.6;
           ctx.beginPath();
-          ctx.moveTo(bx - 5, by);
+          ctx.moveTo(bx - 5, by - flap);
           ctx.quadraticCurveTo(bx - 2, by - 4, bx, by);
-          ctx.quadraticCurveTo(bx + 2, by - 4, bx + 5, by);
+          ctx.quadraticCurveTo(bx + 2, by - 4, bx + 5, by - flap);
           ctx.stroke();
         } else if (w.kind === "duck") {
           var dx = w.ox + Math.sin(timeSec * 0.9 + w.phase) * 10;
