@@ -1999,6 +1999,16 @@
         ctx.beginPath();
         ctx.arc(vx, vy - 5.2, 3.6, Math.PI, 0);
         ctx.fill();
+        // Alternating cozy straw sunhat
+        if (i % 3 === 0) {
+          ctx.fillStyle = "#f2cf72";
+          ctx.strokeStyle = INK;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.ellipse(vx, vy - 6.8, 5.4, 1.8, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
 
         // Subtle joyful sparkle above villagers when village is thriving
         if (happyMode && Math.sin(timeSec * 1.6 + v.phase * 2.1) > 0.92) {
