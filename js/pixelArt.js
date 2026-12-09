@@ -167,7 +167,7 @@
 
       while (this.wildlife.length < targetCount) {
         var idx = this.wildlife.length;
-        var kind = idx % 4 === 0 ? "bird" : (idx % 4 === 1 && pondSpots.length ? "duck" : (idx % 4 === 2 ? "bunny" : "deer"));
+        var kind = idx % 5 === 0 ? "bird" : (idx % 5 === 1 && pondSpots.length ? "duck" : (idx % 5 === 2 ? "bunny" : (idx % 5 === 3 ? "deer" : "squirrel")));
         var spot = kind === "duck" ? pondSpots[idx % pondSpots.length] : forestSpots[idx % forestSpots.length];
         this.wildlife.push({
           kind: kind,
@@ -1760,6 +1760,20 @@
           ctx.lineTo(drx + 3, dry - 7.5 + nod);
           ctx.moveTo(drx + 5, dry - 4.8 + nod);
           ctx.lineTo(drx + 6.5, dry - 7.5 + nod);
+          ctx.stroke();
+        } else if (w.kind === "squirrel") {
+          var sqx = w.ox + Math.sin(timeSec * 1.4 + w.phase) * 11;
+          var sqy = w.oy + Math.cos(timeSec * 1.2 + w.phase) * 6 - Math.abs(Math.sin(timeSec * 5 + w.phase)) * 2;
+          ctx.fillStyle = "#b86b3a";
+          ctx.strokeStyle = INK;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.ellipse(sqx - 3, sqy - 2, 2.8, 3.8, -0.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.ellipse(sqx + 1, sqy + 1, 3.2, 2.4, 0, 0, Math.PI * 2);
+          ctx.fill();
           ctx.stroke();
         } else {
           // Hopping meadow bunny
