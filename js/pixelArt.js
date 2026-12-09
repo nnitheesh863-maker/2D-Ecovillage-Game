@@ -2668,6 +2668,17 @@
           bctx.restore();
         }
 
+        // Soft golden fireflies over foreground menu meadow
+        for (var ff = 0; ff < 8; ff++) {
+          var ffx = w * (0.08 + (ff * 0.12)) + Math.sin(timeSec * 1.4 + ff) * 12;
+          var ffy = h * (0.72 + (ff % 3) * 0.08) + Math.cos(timeSec * 1.8 + ff) * 6;
+          var ffa = 0.35 + Math.abs(Math.sin(timeSec * 2.5 + ff)) * 0.55;
+          bctx.fillStyle = "rgba(255, 245, 165, " + ffa.toFixed(2) + ")";
+          bctx.beginPath();
+          bctx.arc(ffx, ffy, 2.2, 0, Math.PI * 2);
+          bctx.fill();
+        }
+
         // Foreground meadow wildflowers
         for (var bloom = 0; bloom < 36; bloom++) {
           var fx = (bloom * 127 + 23) % w;
