@@ -862,6 +862,13 @@
       this._drawPonds(ctx, timeSec);
       this._drawVillagePaths(ctx);
       this._drawBridges(ctx);
+      // Cozy wooden valley signpost near center footpath
+      var spx = 4 * Eco.TILE_PX + 6;
+      var spy = 6 * Eco.TILE_PX + 6;
+      ctx.fillStyle = "#6e472d";
+      ctx.fillRect(spx + 4, spy + 4, 2.5, 10);
+      roundRectPath(ctx, spx, spy, 11, 5.5, 2);
+      fillStroke(ctx, "#e6bd82", INK, 1.3);
 
       for (var terrainRow = 0; terrainRow < rows; terrainRow++) {
         for (var terrainCol = 0; terrainCol < cols; terrainCol++) {
