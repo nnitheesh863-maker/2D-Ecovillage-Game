@@ -1896,6 +1896,16 @@
         sg.addColorStop(1, "rgba(255, 246, 175, 0)");
         ctx.fillStyle = sg;
         ctx.fillRect(0, 0, w, h);
+        ctx.save();
+        ctx.fillStyle = "rgba(255, 248, 195, 0.08)";
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(w * 0.45, h);
+        ctx.lineTo(w * 0.65, h);
+        ctx.lineTo(w * 0.15, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
       }
     },
 
