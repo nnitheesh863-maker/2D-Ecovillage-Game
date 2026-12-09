@@ -303,6 +303,14 @@
         gp.ellipse(stones[s][0], stones[s][1], stones[s][2], stones[s][3], 0.15 * s, 0, Math.PI * 2);
         fillStroke(gp, stones[s][4], "#b3905f", 1.8);
       }
+      // Small warm border pebbles along stepping path
+      var pebbles = [[16, 20], [78, 22], [18, 72], [78, 74]];
+      for (var pb = 0; pb < pebbles.length; pb++) {
+        gp.fillStyle = "#c9ab78";
+        gp.beginPath();
+        gp.arc(pebbles[pb][0], pebbles[pb][1], 2.4, 0, Math.PI * 2);
+        gp.fill();
+      }
       this.sprites.path = cp;
 
       // Wildflower Patch variations
