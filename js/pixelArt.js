@@ -1303,6 +1303,21 @@
           ctx.arc(padX + 1, padY - 1, 2.5, 0, Math.PI * 2);
           ctx.fill();
 
+          // Swaying cattail reeds on pond edge
+          var reedSway = Math.sin(timeSec * 1.8 + c) * 1.4;
+          ctx.strokeStyle = "#3f7a38";
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(cx - rx + 2, cy - ry * 0.4);
+          ctx.lineTo(cx - rx + reedSway, cy - ry * 0.4 - 9);
+          ctx.moveTo(cx - rx + 6, cy - ry * 0.55);
+          ctx.lineTo(cx - rx + 5 + reedSway, cy - ry * 0.55 - 7);
+          ctx.stroke();
+          ctx.fillStyle = "#7a4e32";
+          ctx.beginPath();
+          ctx.ellipse(cx - rx + reedSway, cy - ry * 0.4 - 8, 1.5, 2.8, 0, 0, Math.PI * 2);
+          ctx.fill();
+
           // Animated shimmer
           var sh = Math.sin(timeSec * 1.9 + c) * 3;
           ctx.strokeStyle = "rgba(235, 252, 255, 0.65)";
