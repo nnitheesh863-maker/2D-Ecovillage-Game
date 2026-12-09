@@ -1529,6 +1529,11 @@
       if (tile.buildAnim && tile.buildAnim > 0) {
         tile.buildAnim = Math.max(0, tile.buildAnim - dt * 3.8);
         var t = 1 - tile.buildAnim;
+        ctx.strokeStyle = "rgba(255, 244, 168, " + ((1 - t) * 0.85).toFixed(2) + ")";
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.arc(x + Eco.TILE_PX * 0.5, y + Eco.TILE_PX * 0.5, 10 + t * 18, 0, Math.PI * 2);
+        ctx.stroke();
         var scale = 0.55 + 0.45 * t + Math.sin(t * Math.PI) * 0.16;
         var cx = x + Eco.TILE_PX * 0.5;
         var cy = y + Eco.TILE_PX * 0.5;
